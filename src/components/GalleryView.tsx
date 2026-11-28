@@ -82,6 +82,15 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [copiedShareId, setCopiedShareId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!selectedEntry) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedEntry(null);
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [selectedEntry]);
+
   const getPieceShareUrl = (entry: UnifiedGalleryEntry): string => {
     if (typeof window === 'undefined') return '';
     return `${window.location.origin}/?tab=gallery&piece=${encodeURIComponent(entry.id)}`;
@@ -304,7 +313,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search gallery by title, river, code, or design..."
               aria-label="Search past and present carvings"
-              className="w-full pl-10 pr-9 py-2 bg-[#FAF9F6] border border-[#E8E2D6] focus:bg-white focus:border-[#1B382B] rounded-xl text-xs text-[#18231C] outline-none"
+              className="w-full pl-10 pr-9 py-2 bg-[#FAF9F6] border border-[#E8E2D6] focus:bg-white focus:border-[#1B382B] rounded-xl text-base sm:text-xs text-[#18231C] outline-none"
             />
             {searchQuery && (
               <button
@@ -433,6 +442,8 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                     <img
                       src={entry.image}
                       alt={entry.title}
+                      width={800}
+                      height={600}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
@@ -532,11 +543,16 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
 
       {/* Fullscreen Lightbox Detail Modal */}
       {selectedEntry && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#111C16]/70 backdrop-blur-md flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="gallery-lightbox-title"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#111C16]/70 backdrop-blur-md flex items-center justify-center p-4"
+        >
           <div className="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden border border-[#E8E2D6] my-8">
             <div className="px-6 py-4 border-b border-[#E8E2D6] flex items-center justify-between bg-[#FAF9F6]">
               <div className="flex items-center gap-2 text-xs text-[#526058]">
-                <span className="font-display font-bold text-sm text-[#18231C]">
+                <span id="gallery-lightbox-title" className="font-display font-bold text-sm text-[#18231C]">
                   {selectedEntry.title}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -559,6 +575,8 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                     <img
                       src={selectedEntry.image}
                       alt={selectedEntry.title}
+                      width={800}
+                      height={600}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"

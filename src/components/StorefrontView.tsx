@@ -91,6 +91,15 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
     onClearInitialProduct?.();
   }, [initialProductId, products, onClearInitialProduct]);
 
+  useEffect(() => {
+    if (!activeProductModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveProductModal(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [activeProductModal]);
+
   const wishlistIdSet = new Set(wishlist.map((w) => w.itemId));
 
   // Filter storefront strictly to published & currently in-stock (or made-to-order) pieces.
@@ -122,18 +131,20 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
   return (
     <div className="relative space-y-16 pb-24 overflow-hidden">
-      {/* Subtle Atmospheric Background Stone Texture (Opaque / Low Opacity) */}
+      {/* Subtle CSS atmospheric glow (avoids 1.1MB decorative background image download) */}
       <div
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.04] bg-repeat bg-cover"
-        style={{
-          backgroundImage: `url('/src/assets/images/hero_pounamu_river_1794468029445.jpg')`,
-        }}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top,rgba(45,90,70,0.06),transparent_65%)]"
       />
 
       {/* Toast Notification */}
       {addedToast && (
-        <div className="fixed bottom-6 right-6 z-50 glass-dark text-white px-5 py-3 rounded-2xl shadow-2xl border border-white/20 text-xs font-sans-ui flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-4">
-          <Check className="w-4 h-4 text-[#7FA892]" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 right-6 z-50 bg-[#12241B]/95 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-2xl border border-white/20 text-xs font-sans-ui flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-4"
+        >
+          <Check className="w-4 h-4 text-[#7FA892]" aria-hidden="true" />
           <span>{addedToast}</span>
         </div>
       )}
@@ -145,6 +156,10 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
           <img
             src="/src/assets/images/jesse_carving_hero_1794557997280.jpg"
             alt="Jesse hand-carving a glowing green New Zealand pounamu pendant with a diamond rotary tool in his Napier workshop"
+            width={1376}
+            height={768}
+            fetchPriority="high"
+            decoding="sync"
             className="w-full h-full object-cover object-right filter brightness-[0.96] contrast-105"
             referrerPolicy="no-referrer"
           />
@@ -301,14 +316,14 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
           <div className="p-3.5 glass-panel rounded-2xl space-y-3">
             {/* Real-time Search Input */}
             <div className="relative">
-              <Search className="w-4 h-4 text-[#526058] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#526058] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search pieces by name or greenstone material (e.g., Toki, Kawakawa, Kahurangi)..."
                 aria-label="Search products by name or material type"
-                className="w-full pl-10 pr-10 py-2.5 bg-white/80 hover:bg-white focus:bg-white border border-[#E8E2D6] focus:border-[#1B382B] rounded-xl text-xs sm:text-sm text-[#18231C] placeholder:text-[#7D8B82] outline-none transition-all shadow-2xs"
+                className="w-full pl-10 pr-10 py-2.5 min-h-[44px] bg-white/85 hover:bg-white focus:bg-white border border-[#E8E2D6] focus:border-[#1B382B] rounded-xl text-base sm:text-sm text-[#18231C] placeholder:text-[#526058] transition-all shadow-2xs"
               />
               {searchQuery && (
                 <button
@@ -456,6 +471,8 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                     <img
                       src={product.images[0]}
                       alt={product.title}
+                      width={800}
+                      height={600}
                       loading="lazy"
                       decoding="async"
                       className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700"
@@ -528,11 +545,13 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
                     {/* Quick view button */}
                     <button
+                      type="button"
                       onClick={() => setActiveProductModal(product)}
-                      className="absolute bottom-3 right-3 p-2.5 bg-white/90 backdrop-blur-md text-[#1B382B] rounded-xl shadow-md opacity-0 group-hover:opacity-100 transition-all hover:bg-white cursor-pointer"
+                      aria-label={`Quick view details for ${product.title}`}
+                      className="absolute bottom-3 right-3 p-2.5 min-w-[40px] min-h-[40px] bg-white/90 backdrop-blur-md text-[#1B382B] rounded-xl shadow-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all hover:bg-white cursor-pointer"
                       title="View full details and certificate"
                     >
-                      <Eye className="w-4 h-4" />
+                      <Eye className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
 
@@ -565,7 +584,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                             {formatNZD(product.priceCents)}
                           </div>
                           {product.compareAtPriceCents && product.compareAtPriceCents > product.priceCents && (
-                            <span className="text-[11px] text-[#7D8B82] line-through tabular-nums">
+                            <span className="text-[11px] text-[#526058] line-through tabular-nums">
                               {formatNZD(product.compareAtPriceCents)}
                             </span>
                           )}
@@ -649,17 +668,24 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
       {/* PRODUCT DETAIL MODAL (PDP) with Glassmorphism */}
       {activeProductModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#111C16]/65 backdrop-blur-md flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pdp-modal-title"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#111C16]/65 backdrop-blur-md flex items-center justify-center p-4"
+        >
           <div className="glass-panel rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden my-8">
             <div className="p-4 border-b border-white/60 flex justify-between items-center bg-white/60">
-              <span className="font-display text-sm font-bold text-[#18231C]">
+              <span id="pdp-modal-title" className="font-display text-sm font-bold text-[#18231C]">
                 Taonga Specifications & Authenticity
               </span>
               <button
+                type="button"
                 onClick={() => setActiveProductModal(null)}
-                className="p-1.5 text-[#526058] hover:text-[#18231C] rounded-lg cursor-pointer"
+                aria-label="Close product details"
+                className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center text-[#526058] hover:text-[#18231C] rounded-lg cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -670,6 +696,8 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                   <img
                     src={activeProductModal.images[0]}
                     alt={activeProductModal.title}
+                    width={800}
+                    height={600}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover"

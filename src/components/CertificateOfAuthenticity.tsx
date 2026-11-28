@@ -202,6 +202,8 @@ const CardBackFace: React.FC<CardFacesProps> = ({
               <img
                 src={qrDataUrl}
                 alt={`QR verification code for ${card.certificateNumber}`}
+                width={100}
+                height={100}
                 className="w-full h-full object-contain"
               />
             ) : (
@@ -624,6 +626,10 @@ export const CertificateOfAuthenticity: React.FC<CertificateOfAuthenticityProps>
                 <img
                   src={safePhoto}
                   alt={activeCard.title}
+                  width={300}
+                  height={224}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-28 object-cover"
                 />
                 <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-[#18231C]/80 text-white text-[9px] font-semibold inline-flex items-center gap-1">

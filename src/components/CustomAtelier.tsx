@@ -509,11 +509,11 @@ export const CustomAtelier: React.FC<CustomAtelierProps> = ({
 
   return (
     <div className="relative max-w-7xl mx-auto px-6 py-12 space-y-10 overflow-hidden">
-      {/* Subtle Opaque Workshop Texture in Background */}
+      {/* Subtle Workshop Gradient Accent */}
       <div
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.03] bg-cover bg-center"
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.04]"
         style={{
-          backgroundImage: `url('/src/assets/images/jesse_carving_hero_1794557997280.jpg')`,
+          backgroundImage: 'radial-gradient(circle at 80% 10%, #1B382B 0%, transparent 55%)',
         }}
       />
 
@@ -583,6 +583,10 @@ export const CustomAtelier: React.FC<CustomAtelierProps> = ({
                 <img
                   src={inspirationTemplate.imageUrl}
                   alt={inspirationTemplate.title}
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-12 rounded-xl object-cover border border-[#E8E2D6] shrink-0"
                 />
               )}
@@ -755,7 +759,8 @@ export const CustomAtelier: React.FC<CustomAtelierProps> = ({
               <select
                 value={selectedBinding}
                 onChange={(e) => setSelectedBinding(e.target.value)}
-                className="w-full p-2.5 text-xs border border-white/80 bg-white rounded-xl focus:outline-none focus:border-[#1B382B]"
+                aria-label="Lashing style"
+                className="w-full p-2.5 text-base sm:text-xs border border-white/80 bg-white rounded-xl focus:outline-none focus:border-[#1B382B]"
               >
                 {bindingChoices.map((binding) => (
                   <option key={binding} value={binding}>
@@ -807,7 +812,7 @@ export const CustomAtelier: React.FC<CustomAtelierProps> = ({
               <label className="text-xs font-bold uppercase tracking-wider text-[#1B382B]">
                 Your Details for Jesse
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-base sm:text-xs">
                 <input
                   type="text"
                   placeholder="Your Full Name *"
@@ -830,7 +835,7 @@ export const CustomAtelier: React.FC<CustomAtelierProps> = ({
                 value={configuratorNotes}
                 onChange={(e) => setConfiguratorNotes(e.target.value)}
                 rows={2}
-                className="w-full p-3 text-xs border border-white/80 bg-white/80 rounded-xl focus:outline-none focus:border-[#1B382B]"
+                className="w-full p-3 text-base sm:text-xs border border-white/80 bg-white/80 rounded-xl focus:outline-none focus:border-[#1B382B]"
               />
               <button
                 type="submit"
@@ -858,6 +863,9 @@ export const CustomAtelier: React.FC<CustomAtelierProps> = ({
                     '/src/assets/images/modern_hero_pounamu_1794472502033.jpg'
                   }
                   alt="Configured greenstone preview"
+                  width={800}
+                  height={600}
+                  decoding="async"
                   className="max-h-full object-contain filter drop-shadow-lg rounded-xl"
                 />
                 <div className="absolute bottom-3 left-3 right-3 px-3 py-1.5 glass-panel rounded-xl text-[11px] text-[#1B382B] font-semibold flex justify-between items-center">
@@ -1257,6 +1265,10 @@ export const CustomAtelier: React.FC<CustomAtelierProps> = ({
                         <img
                           src={activeCommission.referenceImageUrl}
                           alt="Concept reference"
+                          width={64}
+                          height={64}
+                          loading="lazy"
+                          decoding="async"
                           className="w-16 h-16 rounded-xl object-cover border border-[#E8E2D6]"
                         />
                         <div className="text-[#526058]">

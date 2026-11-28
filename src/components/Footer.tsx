@@ -13,12 +13,10 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigate, settings }) => {
   return (
     <footer className="relative bg-[#12241B] text-[#FAF9F6] border-t border-white/10 overflow-hidden">
-      {/* Subtle Opaque Texture in Footer */}
+      {/* Subtle CSS atmospheric glow (avoids 1.1MB background image request) */}
       <div
-        className="pointer-events-none absolute inset-0 z-0 opacity-5 bg-cover bg-center"
-        style={{
-          backgroundImage: `url('/src/assets/images/hero_pounamu_river_1794468029445.jpg')`,
-        }}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_right,rgba(127,168,146,0.14),transparent_55%)]"
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 space-y-12">
@@ -30,7 +28,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, settings }) => {
                 <div className="h-20 sm:h-24 max-w-[160px] flex items-center justify-center shrink-0">
                   <img
                     src={settings.logoUrl}
-                    alt={settings.siteName}
+                    alt={`${settings.siteName} logo`}
+                    width={160}
+                    height={96}
+                    loading="lazy"
+                    decoding="async"
                     className="h-20 sm:h-24 w-auto max-w-full object-contain drop-shadow-md"
                   />
                 </div>
@@ -102,9 +104,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, settings }) => {
 
           {/* Navigation with English clarity */}
           <div className="space-y-3">
-            <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#7FA892]">
+            <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[#7FA892]">
               Explore Atelier
-            </h4>
+            </h2>
             <ul className="space-y-2 text-[#E8E2D6]">
               <li>
                 <button
@@ -174,10 +176,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, settings }) => {
 
           {/* Cultural & Legal Notice */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#7FA892] flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-[#C29B38]" />
+            <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[#7FA892] flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-[#C29B38]" aria-hidden="true" />
               Authenticity &amp; Legal Protection
-            </h4>
+            </h2>
             <p className="text-[#E8E2D6] leading-relaxed text-[11px]">
               {settings.authenticityPolicyText}
             </p>

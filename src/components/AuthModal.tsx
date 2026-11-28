@@ -88,6 +88,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setShowPassword(false);
   }, [initialMode, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
+
   // Load Google Identity Services script only when modal is open, Gmail OAuth is enabled, and client ID exists
   useEffect(() => {
     if (!isOpen || !settings.allowGmailOAuth || !googleClientId) return;
@@ -215,7 +224,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#111C16]/65 backdrop-blur-md flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      className="fixed inset-0 z-50 overflow-y-auto bg-[#111C16]/65 backdrop-blur-md flex items-center justify-center p-4"
+    >
       <div className="glass-panel rounded-3xl max-w-md w-full shadow-2xl overflow-hidden my-8 border border-white/70">
         {/* Top Modal Header */}
         <div className="px-6 py-4 border-b border-white/60 bg-white/60 flex items-center justify-between">
@@ -223,7 +237,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#2D5A46] block">
               {settings.siteName}
             </span>
-            <h2 className="font-display text-lg font-bold text-[#18231C]">
+            <h2 id="auth-modal-title" className="font-display text-lg font-bold text-[#18231C]">
               {mode === 'login' ? 'Member & Client Sign In' : 'Create Client Account'}
             </h2>
           </div>
@@ -231,9 +245,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close login modal"
-            className="p-1.5 text-[#526058] hover:text-[#18231C] rounded-lg hover:bg-white/70 cursor-pointer"
+            className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center text-[#526058] hover:text-[#18231C] rounded-lg hover:bg-white/70 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 

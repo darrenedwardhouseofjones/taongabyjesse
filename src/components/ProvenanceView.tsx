@@ -170,11 +170,11 @@ export const ProvenanceView: React.FC<ProvenanceViewProps> = ({
 
   return (
     <div className="relative max-w-6xl mx-auto px-6 py-12 space-y-12 overflow-hidden">
-      {/* Subtle Opaque River Stone Texture in Background */}
+      {/* Subtle River Stone Accent */}
       <div
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.03] bg-cover bg-fixed"
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.04]"
         style={{
-          backgroundImage: `url('/src/assets/images/hero_pounamu_river_1794468029445.jpg')`,
+          backgroundImage: 'radial-gradient(circle at 20% 15%, #1B382B 0%, transparent 55%)',
         }}
       />
 
@@ -223,7 +223,7 @@ export const ProvenanceView: React.FC<ProvenanceViewProps> = ({
                 value={searchCode}
                 onChange={(e) => setSearchCode(e.target.value)}
                 placeholder="Provenance or Cert # (e.g. TBJ-2026-... or NT-...)"
-                className="w-full p-3.5 border border-white/80 bg-white/95 rounded-2xl text-xs font-mono uppercase focus:outline-none focus:border-[#1B382B] shadow-xs"
+                className="w-full p-3.5 border border-white/80 bg-white/95 rounded-2xl text-base sm:text-xs font-mono uppercase focus:outline-none focus:border-[#1B382B] shadow-xs"
               />
             </div>
             <div className="md:col-span-4">
@@ -236,7 +236,7 @@ export const ProvenanceView: React.FC<ProvenanceViewProps> = ({
                 value={ownerVerifyInput}
                 onChange={(e) => setOwnerVerifyInput(e.target.value)}
                 placeholder="Owner name or email (optional match)"
-                className="w-full p-3.5 border border-white/80 bg-white/95 rounded-2xl text-xs focus:outline-none focus:border-[#1B382B] shadow-xs"
+                className="w-full p-3.5 border border-white/80 bg-white/95 rounded-2xl text-base sm:text-xs focus:outline-none focus:border-[#1B382B] shadow-xs"
               />
             </div>
             <div className="md:col-span-3">
@@ -268,6 +268,10 @@ export const ProvenanceView: React.FC<ProvenanceViewProps> = ({
                       <img
                         src={safePieceImage}
                         alt={searchResult.title}
+                        width={600}
+                        height={600}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full aspect-square object-cover"
                       />
                     ) : (

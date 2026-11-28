@@ -12,11 +12,11 @@ export const StoryView: React.FC<StoryViewProps> = ({
 }) => {
   return (
     <div className="relative text-[#18231C] overflow-hidden space-y-16 pb-24">
-      {/* Subtle Opaque River Stone Texture Background */}
+      {/* Subtle River Stone Texture Accent */}
       <div
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.04] bg-cover bg-fixed"
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.04]"
         style={{
-          backgroundImage: `url('/src/assets/images/hero_pounamu_river_1794468029445.jpg')`,
+          backgroundImage: 'radial-gradient(circle at 20% 20%, #1B382B 0%, transparent 55%)',
         }}
       />
 
@@ -27,6 +27,10 @@ export const StoryView: React.FC<StoryViewProps> = ({
           <img
             src="/src/assets/images/modern_hero_pounamu_1794472502033.jpg"
             alt="Pounamu exhibition backdrop"
+            width={1376}
+            height={768}
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
           />
@@ -56,6 +60,10 @@ export const StoryView: React.FC<StoryViewProps> = ({
               <img
                 src="/src/assets/images/jesse_studio_portrait_1794557999104.jpg"
                 alt="Artisan carver Jesse in his 30s inspecting a hand-carved greenstone pendant at his Napier studio bench"
+                width={960}
+                height={717}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-[460px] object-cover rounded-2xl"
                 referrerPolicy="no-referrer"
               />
@@ -180,10 +188,10 @@ export const StoryView: React.FC<StoryViewProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="p-6 glass-card rounded-2xl space-y-3">
             <div className="h-3 bg-[#1B382B] rounded-full shadow-xs" />
-            <h4 className="font-display text-base font-bold text-[#18231C]">
+            <h3 className="font-display text-base font-bold text-[#18231C]">
               Kawakawa
               <span className="block text-xs font-sans-ui font-normal text-[#526058]">Deep Forest Green</span>
-            </h4>
+            </h3>
             <p className="text-xs text-[#526058] leading-relaxed">
               Named after the native Kawakawa pepper tree leaf. Rich, dark green, often featuring small dark mineral flecks. The most iconic traditional stone for adze blades and pendants.
             </p>
@@ -191,10 +199,10 @@ export const StoryView: React.FC<StoryViewProps> = ({
 
           <div className="p-6 glass-card rounded-2xl space-y-3">
             <div className="h-3 bg-[#2D5A46] rounded-full shadow-xs" />
-            <h4 className="font-display text-base font-bold text-[#18231C]">
+            <h3 className="font-display text-base font-bold text-[#18231C]">
               Kahurangi
               <span className="block text-xs font-sans-ui font-normal text-[#526058]">Translucent Apple Green</span>
-            </h4>
+            </h3>
             <p className="text-xs text-[#526058] leading-relaxed">
               Named after the cloudless clarity of the sky. Highly translucent, bright apple green with minimal flaws. The rarest and most precious grade of New Zealand nephrite jade.
             </p>
@@ -202,10 +210,10 @@ export const StoryView: React.FC<StoryViewProps> = ({
 
           <div className="p-6 glass-card rounded-2xl space-y-3">
             <div className="h-3 bg-[#7FA892] rounded-full shadow-xs" />
-            <h4 className="font-display text-base font-bold text-[#18231C]">
+            <h3 className="font-display text-base font-bold text-[#18231C]">
               Inanga
               <span className="block text-xs font-sans-ui font-normal text-[#526058]">Pearlescent Pale Celadon</span>
-            </h4>
+            </h3>
             <p className="text-xs text-[#526058] leading-relaxed">
               Named for the silvery-white appearance of native whitebait fish. Prized for its soft, milky-white translucency that glows like moonlight when held to sunlight.
             </p>
@@ -213,10 +221,10 @@ export const StoryView: React.FC<StoryViewProps> = ({
 
           <div className="p-6 glass-card rounded-2xl space-y-3">
             <div className="h-3 bg-[#9E8B62] rounded-full shadow-xs" />
-            <h4 className="font-display text-base font-bold text-[#18231C]">
+            <h3 className="font-display text-base font-bold text-[#18231C]">
               Tangiwai (Bowenite)
               <span className="block text-xs font-sans-ui font-normal text-[#526058]">Fiord Water Tear</span>
-            </h4>
+            </h3>
             <p className="text-xs text-[#526058] leading-relaxed">
               Translates to "tears of weeping water." Found in remote fiords of Milford Sound (*Piopiotahi*). Known for striking, glass-like clarity and olive-green depth.
             </p>

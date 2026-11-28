@@ -403,6 +403,10 @@ export const SeoAuditSection: React.FC<SeoAuditSectionProps> = ({
 
     setSavingEdit(true);
     try {
+      console.info('[SeoAuditSection] Sending PUT /api/admin/seo-audit payload:', {
+        isRootHomepage: parsed.data.pageKey === '/',
+        payload: parsed.data,
+      });
       const res = await apiFetch<{
         entry: PageSeoMetadata;
         settings: SiteSettings;
@@ -411,14 +415,34 @@ export const SeoAuditSection: React.FC<SeoAuditSectionProps> = ({
         method: 'PUT',
         body: JSON.stringify(parsed.data),
       });
+
+      const returnedList = Array.isArray(res.pageSeoMetadata) ? res.pageSeoMetadata : [];
+      const extractedEntry = returnedList.find((item) => item.pageKey === parsed.data.pageKey);
+      console.info('[SeoAuditSection] Verified /api/admin/seo-audit response:', {
+        targetPageKey: parsed.data.pageKey,
+        returnedEntryMatches: extractedEntry?.seoTitle === parsed.data.seoTitle.trim(),
+        extractedEntry,
+        syncedSettingsSeoTitle: res.settings?.seoTitle,
+        totalPageSeoEntries: returnedList.length,
+      });
+
+      if (!extractedEntry || extractedEntry.seoTitle !== parsed.data.seoTitle.trim()) {
+        console.warn('[SeoAuditSection] Returned pageSeoMetadata entry mismatch after save:', {
+          expectedPageKey: parsed.data.pageKey,
+          expectedSeoTitle: parsed.data.seoTitle,
+          extractedEntry,
+        });
+      }
+
       onPageSeoChange(
-        res.pageSeoMetadata,
+        returnedList,
         row.pageKey === '/' ? res.settings : undefined
       );
       setEditingPageKey(null);
       setSaveFeedback(`Saved SEO metadata for "${row.pageKey}" to SQLite.`);
       setTimeout(() => setSaveFeedback(null), 4000);
     } catch (err) {
+      console.error('[SeoAuditSection] Failed to save page SEO metadata:', err);
       setFetchError(err instanceof Error ? err.message : 'Failed to save page SEO metadata.');
     } finally {
       setSavingEdit(false);

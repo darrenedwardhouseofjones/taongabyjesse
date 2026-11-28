@@ -138,7 +138,7 @@ export function buildCatalogTemplateCsv(): string {
       '48mm × 26mm × 6mm',
       'Traditional 4-plait black waxed cord',
       'Jesse',
-      '/src/assets/images/product_koru_inanga_1794468055068.jpg',
+      '/src/assets/images/product_koru_pounamu_1794468031802.jpg',
       'false',
       'true',
     ],

@@ -3,21 +3,46 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { Navbar, AppTab, DashboardSection } from './components/Navbar';
 import { StorefrontView } from './components/StorefrontView';
-import { GalleryView, WishlistToggleInput } from './components/GalleryView';
-import { StoryView } from './components/StoryView';
-import { CustomAtelier, CreateCommissionPayload } from './components/CustomAtelier';
-import { ProvenanceView } from './components/ProvenanceView';
-import { GiftCardsView } from './components/GiftCardsView';
-import { OrderLookupView } from './components/OrderLookupView';
-import { PoliciesView } from './components/PoliciesView';
-import { DashboardView } from './components/DashboardView';
-import { AuthModal } from './components/AuthModal';
-import { CartDrawer } from './components/CartDrawer';
-import { CheckoutModal } from './components/CheckoutModal';
 import { Footer } from './components/Footer';
+import type { WishlistToggleInput } from './components/GalleryView';
+import type { CreateCommissionPayload } from './components/CustomAtelier';
+
+const GalleryView = lazy(() =>
+  import('./components/GalleryView').then((m) => ({ default: m.GalleryView }))
+);
+const StoryView = lazy(() =>
+  import('./components/StoryView').then((m) => ({ default: m.StoryView }))
+);
+const CustomAtelier = lazy(() =>
+  import('./components/CustomAtelier').then((m) => ({ default: m.CustomAtelier }))
+);
+const ProvenanceView = lazy(() =>
+  import('./components/ProvenanceView').then((m) => ({ default: m.ProvenanceView }))
+);
+const GiftCardsView = lazy(() =>
+  import('./components/GiftCardsView').then((m) => ({ default: m.GiftCardsView }))
+);
+const OrderLookupView = lazy(() =>
+  import('./components/OrderLookupView').then((m) => ({ default: m.OrderLookupView }))
+);
+const PoliciesView = lazy(() =>
+  import('./components/PoliciesView').then((m) => ({ default: m.PoliciesView }))
+);
+const DashboardView = lazy(() =>
+  import('./components/DashboardView').then((m) => ({ default: m.DashboardView }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
+);
+const CheckoutModal = lazy(() =>
+  import('./components/CheckoutModal').then((m) => ({ default: m.CheckoutModal }))
+);
 
 import { DEFAULT_CUSTOM_PRICING, DEFAULT_SITE_SETTINGS } from './utils/defaults';
 import {
@@ -226,7 +251,57 @@ export default function App() {
   const [commissions, setCommissions] = useState<CustomCommission[]>([]);
   const [giftCards, setGiftCards] = useState<GiftCard[]>([]);
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  const settingsRef = useRef<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  const latestSettingsReqIdRef = useRef<number>(0);
+  const expectedPersistedSeoTitleRef = useRef<{ requestId: number; seoTitle: string } | null>(null);
   const [pageSeoMetadata, setPageSeoMetadata] = useState<PageSeoMetadata[]>([]);
+  const pageSeoMetadataRef = useRef<PageSeoMetadata[]>([]);
+  const expectedRootPageSeoRef = useRef<{ seoTitle: string; metaDescription: string } | null>(null);
+
+  useEffect(() => {
+    settingsRef.current = settings;
+    const expected = expectedPersistedSeoTitleRef.current;
+    if (expected && expected.requestId === latestSettingsReqIdRef.current) {
+      const committedMatches = settings.seoTitle === expected.seoTitle;
+      console.info('[Settings] Client SiteSettings state committed after /api/settings', {
+        requestId: expected.requestId,
+        expectedSeoTitle: expected.seoTitle,
+        actualClientSeoTitle: settings.seoTitle,
+        matchesExpected: committedMatches,
+      });
+      if (!committedMatches) {
+        console.error('[Settings] Client SiteSettings state failed to reflect new SEO title!', {
+          expectedSeoTitle: expected.seoTitle,
+          actualClientSeoTitle: settings.seoTitle,
+        });
+      }
+      expectedPersistedSeoTitleRef.current = null;
+    }
+  }, [settings]);
+
+  useEffect(() => {
+    pageSeoMetadataRef.current = pageSeoMetadata;
+    const expectedRoot = expectedRootPageSeoRef.current;
+    if (expectedRoot) {
+      const committedRoot = pageSeoMetadata.find((entry) => entry.pageKey === '/');
+      const matchesRoot =
+        Boolean(committedRoot) && committedRoot?.seoTitle === expectedRoot.seoTitle;
+      console.info('[PageSEO] Local pageSeoMetadata state committed:', {
+        totalEntries: pageSeoMetadata.length,
+        hasRootEntry: Boolean(committedRoot),
+        expectedRootSeoTitle: expectedRoot.seoTitle,
+        committedRootSeoTitle: committedRoot?.seoTitle ?? null,
+        matchesExpected: matchesRoot,
+      });
+      if (!matchesRoot) {
+        console.error('[PageSEO] Local pageSeoMetadata state did not reflect expected pageKey "/" entry!', {
+          expectedRoot,
+          committedRoot: committedRoot ?? null,
+        });
+      }
+      expectedRootPageSeoRef.current = null;
+    }
+  }, [pageSeoMetadata]);
 
   // Cart & Commerce State
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -259,14 +334,22 @@ export default function App() {
     try {
       setBootstrapError(null);
       const data = await apiFetch<BootstrapResponse>('/api/bootstrap');
-      setSettings(data.settings);
+      const hydratedSettings: SiteSettings = {
+        ...DEFAULT_SITE_SETTINGS,
+        ...data.settings,
+      };
+      latestSettingsReqIdRef.current += 1;
+      settingsRef.current = hydratedSettings;
+      setSettings(hydratedSettings);
       setProducts(data.products);
       setGalleryItems(data.galleryItems || []);
       setCouriers(data.couriers);
       setRates(data.rates);
       setDiscounts(data.discounts);
       setCustomPricing(data.customPricing);
-      setPageSeoMetadata(data.pageSeoMetadata || []);
+      const initialPageSeo = Array.isArray(data.pageSeoMetadata) ? data.pageSeoMetadata : [];
+      pageSeoMetadataRef.current = initialPageSeo;
+      setPageSeoMetadata(initialPageSeo);
       setCurrentUser(data.user);
 
       const activeServices = data.couriers
@@ -1102,17 +1185,191 @@ export default function App() {
 
   // Admin Site Settings
   const handleUpdateSettings = async (nextSettings: SiteSettings): Promise<SiteSettings> => {
-    const previousSettings = settings;
-    setSettings(nextSettings);
-    try {
-      const res = await apiFetch<{ settings: SiteSettings }>('/api/settings', {
-        method: 'PUT',
-        body: JSON.stringify(nextSettings),
+    const requestId = ++latestSettingsReqIdRef.current;
+    const previousSettings = settingsRef.current;
+    const mergedCandidate: SiteSettings = {
+      ...previousSettings,
+      ...nextSettings,
+    };
+
+    // 1. Verify structure of the outgoing settings payload
+    const requiredKeys: (keyof SiteSettings)[] = [
+      'siteName',
+      'tagline',
+      'workshopAddress',
+      'contactEmail',
+      'primaryColor',
+      'accentColor',
+      'seoTitle',
+      'seoDescription',
+      'ogTitle',
+      'ogDescription',
+      'twitterCardType',
+      'allowSearchIndexing',
+    ];
+    const missingOrEmptyKeys = requiredKeys.filter((key) => {
+      const val = mergedCandidate[key];
+      if (typeof val === 'boolean') return false;
+      return val === undefined || val === null || String(val).trim() === '';
+    });
+    const payloadShapeSummary = {
+      keyCount: Object.keys(mergedCandidate).length,
+      hasSeoTitle: typeof mergedCandidate.seoTitle === 'string',
+      seoTitle: mergedCandidate.seoTitle,
+      ogTitle: mergedCandidate.ogTitle,
+      ogSiteName: mergedCandidate.ogSiteName,
+      canonicalUrl: mergedCandidate.canonicalUrl,
+      twitterCardType: mergedCandidate.twitterCardType,
+      allowSearchIndexing: mergedCandidate.allowSearchIndexing,
+      logoUrlKind: mergedCandidate.logoUrl?.startsWith('data:')
+        ? `data-uri(${mergedCandidate.logoUrl.length} chars)`
+        : mergedCandidate.logoUrl || 'none',
+      ogImageUrlKind: mergedCandidate.ogImageUrl?.startsWith('data:')
+        ? `data-uri(${mergedCandidate.ogImageUrl.length} chars)`
+        : mergedCandidate.ogImageUrl || 'none',
+      missingOrEmptyKeys,
+    };
+    console.info('[Settings] Outgoing /api/settings payload structure check:', {
+      requestId,
+      ...payloadShapeSummary,
+    });
+    if (missingOrEmptyKeys.length > 0) {
+      console.warn('[Settings] Outgoing payload has missing/empty required keys:', {
+        requestId,
+        missingOrEmptyKeys,
       });
-      setSettings(res.settings);
-      return res.settings;
+    }
+
+    // 2. Compare SiteSettings state BEFORE the update vs intended update
+    const intendedChangedFields: Record<string, { before: unknown; after: unknown }> = {};
+    for (const key of Object.keys(mergedCandidate) as (keyof SiteSettings)[]) {
+      if (JSON.stringify(previousSettings[key]) !== JSON.stringify(mergedCandidate[key])) {
+        intendedChangedFields[key] = {
+          before: previousSettings[key],
+          after: mergedCandidate[key],
+        };
+      }
+    }
+    console.info('[Settings] SiteSettings diff (before -> intended):', {
+      requestId,
+      changedKeys: Object.keys(intendedChangedFields),
+      seoTitleBefore: previousSettings.seoTitle,
+      seoTitleIntended: mergedCandidate.seoTitle,
+      changes: intendedChangedFields,
+    });
+
+    settingsRef.current = mergedCandidate;
+    setSettings(mergedCandidate);
+
+    try {
+      const res = await apiFetch<{
+        settings: SiteSettings;
+        pageSeoMetadata?: PageSeoMetadata[];
+      }>('/api/settings', {
+        method: 'PUT',
+        body: JSON.stringify(mergedCandidate),
+      });
+
+      // 3. Verify server returned the expected SiteSettings object
+      if (
+        !res ||
+        typeof res !== 'object' ||
+        !res.settings ||
+        typeof res.settings !== 'object' ||
+        typeof res.settings.seoTitle !== 'string' ||
+        typeof res.settings.siteName !== 'string'
+      ) {
+        console.error('[Settings] Unexpected /api/settings response structure from server:', {
+          requestId,
+          rawResponse: res,
+        });
+        throw new Error('Server returned an unexpected settings payload from /api/settings.');
+      }
+
+      const persistedSettings: SiteSettings = {
+        ...DEFAULT_SITE_SETTINGS,
+        ...res.settings,
+      };
+      const expectedSeoTitle = (mergedCandidate.seoTitle || '').trim();
+      const serverSeoTitleMatches = persistedSettings.seoTitle === expectedSeoTitle;
+      const rootPageOverride = Array.isArray(res.pageSeoMetadata)
+        ? res.pageSeoMetadata.find((entry) => entry.pageKey === '/')
+        : undefined;
+
+      // Compare SiteSettings BEFORE vs AFTER server persistence
+      const persistedChangedFields: Record<string, { before: unknown; after: unknown }> = {};
+      for (const key of Object.keys(persistedSettings) as (keyof SiteSettings)[]) {
+        if (JSON.stringify(previousSettings[key]) !== JSON.stringify(persistedSettings[key])) {
+          persistedChangedFields[key] = {
+            before: previousSettings[key],
+            after: persistedSettings[key],
+          };
+        }
+      }
+
+      console.info('[Settings] /api/settings server verification & before/after comparison:', {
+        requestId,
+        serverReturnedExpectedStructure: true,
+        expectedSeoTitle,
+        serverReturnedSeoTitle: persistedSettings.seoTitle,
+        seoTitlePersistedCorrectly: serverSeoTitleMatches,
+        rootPageOverrideSeoTitle: rootPageOverride?.seoTitle ?? '(none)',
+        beforeSeoTitle: previousSettings.seoTitle,
+        afterSeoTitle: persistedSettings.seoTitle,
+        persistedChangedKeys: Object.keys(persistedChangedFields),
+      });
+
+      if (!serverSeoTitleMatches) {
+        console.error('[Settings] Server response seoTitle mismatch!', {
+          requestId,
+          expectedSeoTitle,
+          serverReturnedSeoTitle: persistedSettings.seoTitle,
+        });
+      }
+
+      // 4. Update client-side state & schedule post-render verification
+      if (requestId === latestSettingsReqIdRef.current) {
+        expectedPersistedSeoTitleRef.current = {
+          requestId,
+          seoTitle: persistedSettings.seoTitle,
+        };
+        settingsRef.current = persistedSettings;
+        setSettings(persistedSettings);
+        if (Array.isArray(res.pageSeoMetadata)) {
+          setPageSeoMetadata(res.pageSeoMetadata);
+        }
+      } else {
+        console.info('[Settings] Skipped stale /api/settings state update', {
+          requestId,
+          latestRequestId: latestSettingsReqIdRef.current,
+        });
+      }
+
+      return persistedSettings;
     } catch (err) {
-      setSettings(previousSettings);
+      const errorStatus =
+        err && typeof err === 'object' && 'status' in err
+          ? (err as { status?: number }).status
+          : undefined;
+      const fieldErrors =
+        err && typeof err === 'object' && 'fieldErrors' in err
+          ? (err as { fieldErrors?: Record<string, string> }).fieldErrors
+          : undefined;
+
+      console.error('[Settings] Failed to persist SiteSettings to /api/settings', {
+        requestId,
+        status: errorStatus,
+        message: err instanceof Error ? err.message : String(err),
+        fieldErrors,
+        attemptedSeoTitle: mergedCandidate.seoTitle,
+        rollingBackToSeoTitle: previousSettings.seoTitle,
+      });
+
+      if (requestId === latestSettingsReqIdRef.current) {
+        expectedPersistedSeoTitleRef.current = null;
+        settingsRef.current = previousSettings;
+        setSettings(previousSettings);
+      }
       throw err;
     }
   };
@@ -1121,9 +1378,108 @@ export default function App() {
     nextList: PageSeoMetadata[],
     updatedSettings?: SiteSettings
   ) => {
-    setPageSeoMetadata(nextList);
+    // 1. Inspect exact structure of incoming PageSeoMetadata[] array
+    const isArray = Array.isArray(nextList);
+    const inspectedEntries = isArray
+      ? nextList.map((entry, index) => ({
+          index,
+          isValidObject: Boolean(entry && typeof entry === 'object'),
+          keys: entry && typeof entry === 'object' ? Object.keys(entry) : [],
+          pageKey: entry?.pageKey,
+          seoTitle: entry?.seoTitle,
+          seoTitleType: typeof entry?.seoTitle,
+          metaDescriptionLength:
+            typeof entry?.metaDescription === 'string' ? entry.metaDescription.length : null,
+          keywordsType: typeof entry?.keywords,
+          updatedAt: entry?.updatedAt,
+        }))
+      : [];
+
+    console.info('[PageSEO] handlePageSeoChange inspecting PageSeoMetadata[] structure:', {
+      isArray,
+      entryCount: inspectedEntries.length,
+      pageKeys: inspectedEntries.map((item) => item.pageKey),
+      entries: inspectedEntries,
+      hasUpdatedSettings: Boolean(updatedSettings),
+    });
+
+    if (!isArray) {
+      console.error('[PageSEO] Expected PageSeoMetadata[] array, received:', nextList);
+      return;
+    }
+
+    const normalizedList: PageSeoMetadata[] = nextList.filter(
+      (entry): entry is PageSeoMetadata =>
+        Boolean(
+          entry &&
+            typeof entry === 'object' &&
+            typeof entry.pageKey === 'string' &&
+            typeof entry.seoTitle === 'string'
+        )
+    );
+
+    if (normalizedList.length !== nextList.length) {
+      console.warn('[PageSEO] Filtered malformed entries from PageSeoMetadata[]:', {
+        receivedCount: nextList.length,
+        validCount: normalizedList.length,
+      });
+    }
+
+    // 2. Extract and verify pageKey: "/" entry before/after comparison
+    const previousRootEntry = pageSeoMetadataRef.current.find((entry) => entry.pageKey === '/');
+    const nextRootEntry = normalizedList.find((entry) => entry.pageKey === '/');
+
+    console.info('[PageSEO] Extracting pageKey "/" entry:', {
+      foundInNextList: Boolean(nextRootEntry),
+      previousRootEntry: previousRootEntry
+        ? {
+            pageKey: previousRootEntry.pageKey,
+            seoTitle: previousRootEntry.seoTitle,
+            metaDescription: previousRootEntry.metaDescription,
+            updatedAt: previousRootEntry.updatedAt,
+          }
+        : null,
+      nextRootEntry: nextRootEntry
+        ? {
+            pageKey: nextRootEntry.pageKey,
+            seoTitle: nextRootEntry.seoTitle,
+            metaDescription: nextRootEntry.metaDescription,
+            updatedAt: nextRootEntry.updatedAt,
+          }
+        : null,
+      updatedSettingsSeoTitle: updatedSettings?.seoTitle ?? '(not provided)',
+      currentSettingsSeoTitle: settingsRef.current.seoTitle,
+    });
+
+    if (
+      nextRootEntry &&
+      updatedSettings &&
+      nextRootEntry.seoTitle.trim() !== (updatedSettings.seoTitle || '').trim()
+    ) {
+      console.warn('[PageSEO] pageKey "/" seoTitle differs from updatedSettings.seoTitle:', {
+        rootEntrySeoTitle: nextRootEntry.seoTitle,
+        updatedSettingsSeoTitle: updatedSettings.seoTitle,
+      });
+    }
+
+    // 3. Update local pageSeoMetadata state (and SiteSettings if synced)
+    expectedRootPageSeoRef.current = nextRootEntry
+      ? {
+          seoTitle: nextRootEntry.seoTitle,
+          metaDescription: nextRootEntry.metaDescription,
+        }
+      : null;
+    pageSeoMetadataRef.current = normalizedList;
+    setPageSeoMetadata(normalizedList);
+
     if (updatedSettings) {
-      setSettings(updatedSettings);
+      const normalized: SiteSettings = {
+        ...DEFAULT_SITE_SETTINGS,
+        ...updatedSettings,
+      };
+      latestSettingsReqIdRef.current += 1;
+      settingsRef.current = normalized;
+      setSettings(normalized);
     }
   };
 
@@ -1322,8 +1678,19 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#18231C]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#1B382B] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {wishlistToast && (
-        <div className="fixed bottom-6 left-6 z-50 glass-dark text-white px-5 py-3 rounded-2xl shadow-2xl border border-white/20 text-xs font-sans-ui flex items-center gap-3">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-6 z-50 bg-[#12241B]/95 backdrop-blur-md text-white px-5 py-3 rounded-2xl shadow-2xl border border-white/20 text-xs font-sans-ui flex items-center gap-3"
+        >
           <span>{wishlistToast}</span>
           {currentUser && currentTab !== 'dashboard' && (
             <button
@@ -1362,7 +1729,14 @@ export default function App() {
       />
 
       {/* Main View Router */}
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+        <Suspense
+          fallback={
+            <div className="min-h-[45vh] flex items-center justify-center p-12 text-xs text-[#526058] font-sans-ui">
+              Loading section…
+            </div>
+          }
+        >
         {currentTab === 'store' && (
           <StorefrontView
             products={products}
@@ -1513,83 +1887,90 @@ export default function App() {
             onLogout={handleLogout}
           />
         )}
+        </Suspense>
       </main>
 
-      {/* Auth Modal (Login & Sign Up) */}
-      <AuthModal
-        isOpen={isAuthOpen}
-        initialMode={authInitialMode}
-        authPromptNote={authPromptNote}
-        settings={settings}
-        onClose={handleCloseAuth}
-        onAuthSuccess={handleAuthSuccess}
-      />
+      {/* Lazy-Loaded Modals & Drawers */}
+      <Suspense fallback={null}>
+        {isAuthOpen && (
+          <AuthModal
+            isOpen={isAuthOpen}
+            initialMode={authInitialMode}
+            authPromptNote={authPromptNote}
+            settings={settings}
+            onClose={handleCloseAuth}
+            onAuthSuccess={handleAuthSuccess}
+          />
+        )}
 
-      {/* Cart Drawer */}
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        items={cartItems}
-        onRemoveItem={handleRemoveCartItem}
-        onUpdateQuantity={handleUpdateCartQuantity}
-        couriers={couriers}
-        rates={rates}
-        discounts={discounts}
-        selectedServiceId={selectedServiceId}
-        onSelectService={setSelectedServiceId}
-        paymentMethod={selectedPaymentMethod}
-        onSelectPaymentMethod={setSelectedPaymentMethod}
-        settings={settings}
-        discountCode={discountCode}
-        onApplyDiscount={setDiscountCode}
-        giftCardCode={appliedGiftCard?.code || ''}
-        giftCardBalanceCents={appliedGiftCard?.remainingBalanceCents ?? 0}
-        giftCardError={giftCardError}
-        isValidatingGiftCard={validatingGiftCard}
-        onApplyGiftCard={handleApplyGiftCard}
-        onClearGiftCard={handleClearGiftCard}
-        onOpenGiftCards={() => setCurrentTab('gift-cards')}
-        onProceedToCheckout={() => {
-          setIsCartOpen(false);
-          setIsCheckoutOpen(true);
-        }}
-      />
+        {isCartOpen && (
+          <CartDrawer
+            isOpen={isCartOpen}
+            onClose={() => setIsCartOpen(false)}
+            items={cartItems}
+            onRemoveItem={handleRemoveCartItem}
+            onUpdateQuantity={handleUpdateCartQuantity}
+            couriers={couriers}
+            rates={rates}
+            discounts={discounts}
+            selectedServiceId={selectedServiceId}
+            onSelectService={setSelectedServiceId}
+            paymentMethod={selectedPaymentMethod}
+            onSelectPaymentMethod={setSelectedPaymentMethod}
+            settings={settings}
+            discountCode={discountCode}
+            onApplyDiscount={setDiscountCode}
+            giftCardCode={appliedGiftCard?.code || ''}
+            giftCardBalanceCents={appliedGiftCard?.remainingBalanceCents ?? 0}
+            giftCardError={giftCardError}
+            isValidatingGiftCard={validatingGiftCard}
+            onApplyGiftCard={handleApplyGiftCard}
+            onClearGiftCard={handleClearGiftCard}
+            onOpenGiftCards={() => setCurrentTab('gift-cards')}
+            onProceedToCheckout={() => {
+              setIsCartOpen(false);
+              setIsCheckoutOpen(true);
+            }}
+          />
+        )}
 
-      {/* Checkout Modal (Stripe SAQ A Hosted Element, Cash on Pickup & Gift Card Redemption) */}
-      <CheckoutModal
-        isOpen={isCheckoutOpen}
-        onClose={() => {
-          setIsCheckoutOpen(false);
-          resetConfirmationEmailLog();
-        }}
-        items={cartItems}
-        subtotalCents={priceSummary.subtotalCents}
-        discountCents={priceSummary.discountCents}
-        shippingCents={priceSummary.shippingCents}
-        gstCents={priceSummary.gstCents}
-        totalCents={priceSummary.totalCents}
-        selectedService={selectedService}
-        courierName={selectedCourier?.name || 'NZ Post'}
-        allServices={allServices}
-        rates={rates}
-        discounts={discounts}
-        packageSize={priceSummary.packageSize}
-        paymentMethod={selectedPaymentMethod}
-        onSelectPaymentMethod={setSelectedPaymentMethod}
-        discountCode={discountCode}
-        giftCardCode={appliedGiftCard?.code || ''}
-        giftCardBalanceCents={appliedGiftCard?.remainingBalanceCents ?? 0}
-        giftCardError={giftCardError}
-        isValidatingGiftCard={validatingGiftCard}
-        onApplyGiftCard={handleApplyGiftCard}
-        onClearGiftCard={handleClearGiftCard}
-        currentUser={currentUser}
-        confirmationEmailLog={confirmationEmailLog}
-        sendingConfirmationEmail={sendingConfirmationEmail}
-        onOrderComplete={handleOrderComplete}
-        onOpenPaymentSettings={() => handleOpenDashboard('admin-payments')}
-        settings={settings}
-      />
+        {isCheckoutOpen && (
+          <CheckoutModal
+            isOpen={isCheckoutOpen}
+            onClose={() => {
+              setIsCheckoutOpen(false);
+              resetConfirmationEmailLog();
+            }}
+            items={cartItems}
+            subtotalCents={priceSummary.subtotalCents}
+            discountCents={priceSummary.discountCents}
+            shippingCents={priceSummary.shippingCents}
+            gstCents={priceSummary.gstCents}
+            totalCents={priceSummary.totalCents}
+            selectedService={selectedService}
+            courierName={selectedCourier?.name || 'NZ Post'}
+            allServices={allServices}
+            rates={rates}
+            discounts={discounts}
+            packageSize={priceSummary.packageSize}
+            paymentMethod={selectedPaymentMethod}
+            onSelectPaymentMethod={setSelectedPaymentMethod}
+            discountCode={discountCode}
+            giftCardCode={appliedGiftCard?.code || ''}
+            giftCardBalanceCents={appliedGiftCard?.remainingBalanceCents ?? 0}
+            giftCardError={giftCardError}
+            isValidatingGiftCard={validatingGiftCard}
+            onApplyGiftCard={handleApplyGiftCard}
+            onClearGiftCard={handleClearGiftCard}
+            currentUser={currentUser}
+            confirmationEmailLog={confirmationEmailLog}
+            sendingConfirmationEmail={sendingConfirmationEmail}
+            onOrderComplete={handleOrderComplete}
+            onOpenPaymentSettings={() => handleOpenDashboard('admin-payments')}
+            settings={settings}
+          />
+        )}
+      </Suspense>
 
       {/* Footer */}
       <Footer onNavigate={handleNavigate} settings={settings} />

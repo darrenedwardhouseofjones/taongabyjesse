@@ -3,6 +3,7 @@ import express from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import Stripe from 'stripe';
 import { createServer as createViteServer } from 'vite';
 import {
@@ -78,6 +79,7 @@ import {
   releaseOrderReservations,
   removeWishlistItem,
   savePaymentSecrets,
+  syncHomepageSeoMetadataFromSettings,
   toggleWishlistItem,
   updateCommission,
   updateCourier,
@@ -184,6 +186,7 @@ import {
   profileUpdateSchema,
   provenanceLookupRouteQuerySchema,
   registerPayloadSchema,
+  seoSettingsSchema,
   siteSettingsUpdateSchema,
   wishlistPayloadSchema,
 } from './src/validation/schemas.ts';
@@ -464,6 +467,7 @@ function injectSeoMetaIntoHtml(html: string, settings: SiteSettings, req: expres
     keywords ? `<meta name="keywords" content="${escapeHtmlAttr(keywords)}" />` : '',
     `<meta name="robots" content="${robots}" />`,
     `<link rel="canonical" href="${escapeHtmlAttr(canonical)}" />`,
+    `<link rel="preload" as="image" href="/src/assets/images/jesse_carving_hero_1794557997280.jpg" fetchpriority="high" />`,
     `<link rel="alternate" type="text/plain" title="AI Agent Store Guide (llms.txt)" href="/llms.txt" />`,
     `<link rel="alternate" type="application/json" title="AI Agent Catalog JSON API" href="/api/agent/catalog" />`,
     `<meta property="og:type" content="${activeProduct ? 'product' : 'website'}" />`,
@@ -544,6 +548,129 @@ async function startServer() {
     if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
+    next();
+  });
+
+  // Next-gen WebP content negotiation for local raster images (/logo.png, /src/assets/images/*.jpg)
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const accept = String(req.headers['accept'] || '');
+    if (!/\bimage\/webp\b/i.test(accept)) return next();
+
+    const cleanPath = req.path;
+    let candidateRel: string | null = null;
+    let maxAgeSeconds = 604800; // 7 days default
+
+    if (cleanPath === '/logo.png') {
+      candidateRel = path.join('public', 'logo.webp');
+      maxAgeSeconds = 604800;
+    } else if (/^\/src\/assets\/images\/[^/]+\.(jpe?g|png)$/i.test(cleanPath)) {
+      const base = cleanPath.replace(/\.(jpe?g|png)$/i, '.webp').replace(/^\/+/, '');
+      candidateRel = base;
+      maxAgeSeconds = 2592000; // 30 days
+    }
+
+    if (!candidateRel) return next();
+
+    const absWebp = path.resolve(process.cwd(), candidateRel);
+    const rootDir = path.resolve(process.cwd());
+    if (!absWebp.startsWith(rootDir + path.sep) || !fs.existsSync(absWebp)) {
+      return next();
+    }
+
+    return res.sendFile(absWebp, {
+      maxAge: maxAgeSeconds * 1000,
+      headers: {
+        'Content-Type': 'image/webp',
+        Vary: 'Accept',
+      },
+    });
+  });
+
+  // Zero-dependency Gzip compression for text, JS, CSS, JSON & XML payloads
+  app.use((req, res, next) => {
+    const acceptEncoding = String(req.headers['accept-encoding'] || '');
+    if (!/\bgzip\b/i.test(acceptEncoding) || req.method === 'HEAD') {
+      return next();
+    }
+
+    const isCompressible = (ct: unknown) =>
+      typeof ct === 'string' &&
+      /^(text\/|application\/(javascript|x-javascript|json|xml|ld\+json)|image\/svg\+xml)/i.test(
+        ct.trim()
+      );
+
+    const origWrite = res.write.bind(res);
+    const origEnd = res.end.bind(res);
+    const chunks: Buffer[] = [];
+    let bypassed = false;
+
+    const shouldSkip = () => {
+      if (bypassed) return true;
+      if (res.getHeader('Content-Encoding')) {
+        bypassed = true;
+        return true;
+      }
+      const ct = res.getHeader('Content-Type');
+      if (ct && !isCompressible(ct)) {
+        bypassed = true;
+        return true;
+      }
+      return false;
+    };
+
+    res.write = ((
+      chunk: unknown,
+      encoding?: BufferEncoding | ((err?: Error | null) => void),
+      cb?: (err?: Error | null) => void
+    ) => {
+      const actualCb = typeof encoding === 'function' ? encoding : cb;
+      if (shouldSkip()) {
+        return origWrite(chunk as never, encoding as never, cb as never);
+      }
+      if (chunk !== undefined && chunk !== null) {
+        chunks.push(
+          Buffer.isBuffer(chunk)
+            ? chunk
+            : Buffer.from(String(chunk), typeof encoding === 'string' ? encoding : 'utf8')
+        );
+      }
+      if (typeof actualCb === 'function') actualCb();
+      return true;
+    }) as typeof res.write;
+
+    res.end = ((
+      chunk?: unknown,
+      encoding?: BufferEncoding | (() => void),
+      cb?: () => void
+    ) => {
+      const actualCb = typeof encoding === 'function' ? encoding : cb;
+      if (shouldSkip()) {
+        return origEnd(chunk as never, encoding as never, cb as never);
+      }
+      if (chunk !== undefined && chunk !== null && typeof chunk !== 'function') {
+        chunks.push(
+          Buffer.isBuffer(chunk)
+            ? chunk
+            : Buffer.from(String(chunk), typeof encoding === 'string' ? encoding : 'utf8')
+        );
+      }
+      const raw = Buffer.concat(chunks);
+      const ct = res.getHeader('Content-Type');
+      if (raw.length < 1024 || (ct && !isCOrDefault(ct))) {
+        return origEnd(raw, actualCb);
+      }
+      const gz = zlib.gzipSync(raw, { level: zlib.constants.Z_BEST_SPEED });
+      res.removeHeader('Content-Length');
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      return origEnd(gz, actualCb);
+    }) as typeof res.end;
+
+    function isCOrDefault(ct: unknown) {
+      return isCompressible(ct);
+    }
+
     next();
   });
 
@@ -2938,10 +3065,17 @@ async function startServer() {
   app.put('/api/settings', validateBody(siteSettingsUpdateSchema), (req, res) => {
     const user = getAuthenticatedUser(req);
     if (!user || user.role !== 'ADMIN') {
+      console.warn('[PUT /api/settings] Rejected unauthorized update attempt', {
+        hasUser: Boolean(user),
+        role: user?.role ?? null,
+      });
       return res.status(403).json({ error: 'Admin permission required.' });
     }
     const currentSettings = getSiteSettings();
-    const nextSettings = { ...(req.body as SiteSettings) };
+    const nextSettings: SiteSettings = {
+      ...currentSettings,
+      ...(req.body as SiteSettings),
+    };
     const policyChanged =
       nextSettings.termsAndConditionsText !== currentSettings.termsAndConditionsText ||
       nextSettings.privacyPolicyText !== currentSettings.privacyPolicyText ||
@@ -2955,8 +3089,52 @@ async function startServer() {
     }
 
     const saved = updateSiteSettings(nextSettings);
+    syncHomepageSeoMetadataFromSettings(saved);
     refreshPublicSitemap();
-    res.json({ settings: saved });
+    console.info('[PUT /api/settings] Saved site settings', {
+      byUser: user.email,
+      siteName: saved.siteName,
+      seoTitle: saved.seoTitle,
+    });
+    res.json({ settings: saved, pageSeoMetadata: getAllPageSeoMetadata() });
+  });
+
+  app.put('/api/admin/seo-settings', validateBody(seoSettingsSchema), (req, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user || user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'Admin permission required.' });
+    }
+    const body = req.body as {
+      seoTitle: string;
+      seoDescription: string;
+      seoKeywords?: string;
+      ogTitle: string;
+      ogDescription: string;
+      ogImageUrl?: string;
+      ogSiteName?: string;
+      twitterCardType: 'summary_large_image' | 'summary';
+      canonicalUrl?: string;
+      allowSearchIndexing: boolean;
+    };
+    const currentSettings = getSiteSettings();
+    const nextSettings: SiteSettings = {
+      ...currentSettings,
+      seoTitle: body.seoTitle.trim(),
+      seoDescription: body.seoDescription.trim(),
+      seoKeywords: (body.seoKeywords ?? '').trim(),
+      ogTitle: body.ogTitle.trim(),
+      ogDescription: body.ogDescription.trim(),
+      ogImageUrl: body.ogImageUrl?.trim() ? body.ogImageUrl.trim() : undefined,
+      ogSiteName: body.ogSiteName?.trim() || currentSettings.siteName,
+      twitterCardType: body.twitterCardType,
+      canonicalUrl: body.canonicalUrl?.trim() || '',
+      allowSearchIndexing: body.allowSearchIndexing,
+    };
+
+    const saved = updateSiteSettings(nextSettings);
+    syncHomepageSeoMetadataFromSettings(saved);
+    refreshPublicSitemap();
+    res.json({ settings: saved, pageSeoMetadata: getAllPageSeoMetadata() });
   });
 
   app.get('/api/sitemap/status', (_req, res) => {
@@ -4359,11 +4537,11 @@ async function startServer() {
   });
 
   // --- Static Public Assets (/logo.png, /favicon.png, /favicon.ico, /assets/*) ---
-  app.use(express.static(path.resolve(process.cwd(), 'public'), { index: false }));
+  app.use(express.static(path.resolve(process.cwd(), 'public'), { index: false, maxAge: 604800000 }));
   // Serve catalog/gallery/studio images stored under /src/assets in production too
   app.use(
     '/src/assets',
-    express.static(path.resolve(process.cwd(), 'src', 'assets'), { index: false, maxAge: '7d' })
+    express.static(path.resolve(process.cwd(), 'src', 'assets'), { index: false, maxAge: 2592000000 })
   );
 
   // --- Vite / Static Serving ---
@@ -4387,13 +4565,21 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir, { index: false }));
+    app.use(
+      '/assets',
+      express.static(path.join(distDir, 'assets'), {
+        index: false,
+        maxAge: 31536000000,
+        immutable: true,
+      })
+    );
+    app.use(express.static(distDir, { index: false, maxAge: 86400000 }));
     app.get('*', (req, res) => {
       const indexPath = path.join(distDir, 'index.html');
       const rawHtml = fs.readFileSync(indexPath, 'utf-8');
       const settings = getSiteSettings();
       const withSeo = injectSeoMetaIntoHtml(rawHtml, settings, req);
-      res.status(200).set({ 'Content-Type': 'text/html' }).end(withSeo);
+      res.status(200).set({ 'Content-Type': 'text/html', 'Cache-Control': 'no-cache' }).end(withSeo);
     });
   }
 

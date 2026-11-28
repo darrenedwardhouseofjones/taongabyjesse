@@ -322,8 +322,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     canonicalUrl: settings.canonicalUrl || '',
     allowSearchIndexing: settings.allowSearchIndexing ?? true,
   });
+  const [seoSaving, setSeoSaving] = useState(false);
   const [seoSavedToast, setSeoSavedToast] = useState(false);
   const [seoError, setSeoError] = useState<string | null>(null);
+  const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsError, setSettingsError] = useState<string | null>(null);
   const [settingsSavedToast, setSettingsSavedToast] = useState(false);
   const [courierError, setCourierError] = useState<string | null>(null);
@@ -422,6 +424,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       );
     } finally {
       setPoliciesSaving(false);
+    }
+  };
+
+  const runInlineSettingsUpdate = async (partial: Partial<SiteSettings>) => {
+    setSettingsError(null);
+    try {
+      await onUpdateSettings({
+        ...settings,
+        ...partial,
+      });
+    } catch (err) {
+      console.error('[AdminDashboard] Inline settings update failed:', err);
+      setSettingsError(
+        err instanceof Error ? err.message : 'Failed to save setting to /api/settings.'
+      );
     }
   };
 
@@ -617,7 +634,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setWebhookSecretInput('');
       setPaypalSecretInput('');
       setPaypalWebhookIdInput('');
-      onUpdateSettings(res.settings);
+      if (onPageSeoChange) {
+        onPageSeoChange(pageSeoMetadata, res.settings);
+      } else {
+        await onUpdateSettings(res.settings);
+      }
       setPaymentSavedToast(true);
       setTimeout(() => setPaymentSavedToast(false), 3500);
     } catch (err) {
@@ -649,7 +670,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         body: JSON.stringify(body),
       });
       setPaymentView(res.paymentSettings);
-      onUpdateSettings(res.settings);
+      if (onPageSeoChange) {
+        onPageSeoChange(pageSeoMetadata, res.settings);
+      } else {
+        await onUpdateSettings(res.settings);
+      }
     } catch (err) {
       setPaymentError(err instanceof Error ? err.message : 'Failed to clear secret.');
     } finally {
@@ -4612,7 +4637,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {settings.logoUrl && (
                     <button
                       type="button"
-                      onClick={() => onUpdateSettings({ ...settings, logoUrl: undefined })}
+                      onClick={() => void runInlineSettingsUpdate({ logoUrl: undefined })}
                       className="text-[11px] text-[#A63A2A] hover:underline flex items-center gap-1"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -4652,7 +4677,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           const reader = new FileReader();
                           reader.onload = (event) => {
                             if (typeof event.target?.result === 'string') {
-                              onUpdateSettings({ ...settings, logoUrl: event.target.result });
+                              void runInlineSettingsUpdate({ logoUrl: event.target.result });
                             }
                           };
                           reader.readAsDataURL(file);
@@ -4667,7 +4692,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       type="text"
                       placeholder="/logo.png or https://example.com/logo.png"
                       value={settings.logoUrl || ''}
-                      onChange={(e) => onUpdateSettings({ ...settings, logoUrl: e.target.value || undefined })}
+                      onChange={(e) =>
+                        void runInlineSettingsUpdate({ logoUrl: e.target.value || undefined })
+                      }
                       className="w-full text-xs p-2 border border-[#E8E2D6] rounded-md bg-white font-mono focus:outline-[#1B382B]"
                     />
                   </div>
@@ -4677,12 +4704,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <span>PNG, SVG, JPG, WebP</span>
                   <button
                     type="button"
-                    onClick={() =>
-                      onUpdateSettings({
-                        ...settings,
-                        logoUrl: '/logo.png',
-                      })
-                    }
+                    onClick={() => void runInlineSettingsUpdate({ logoUrl: '/logo.png' })}
                     className="text-[#1B382B] font-medium hover:underline flex items-center gap-0.5 cursor-pointer"
                   >
                     <Sparkles className="w-2.5 h-2.5" />
@@ -4700,7 +4722,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {settings.faviconUrl && (
                     <button
                       type="button"
-                      onClick={() => onUpdateSettings({ ...settings, faviconUrl: undefined })}
+                      onClick={() => void runInlineSettingsUpdate({ faviconUrl: undefined })}
                       className="text-[11px] text-[#A63A2A] hover:underline flex items-center gap-1"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -4748,7 +4770,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           const reader = new FileReader();
                           reader.onload = (event) => {
                             if (typeof event.target?.result === 'string') {
-                              onUpdateSettings({ ...settings, faviconUrl: event.target.result });
+                              void runInlineSettingsUpdate({ faviconUrl: event.target.result });
                             }
                           };
                           reader.readAsDataURL(file);
@@ -4763,7 +4785,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       type="text"
                       placeholder="/favicon.png or https://example.com/favicon.ico"
                       value={settings.faviconUrl || ''}
-                      onChange={(e) => onUpdateSettings({ ...settings, faviconUrl: e.target.value || undefined })}
+                      onChange={(e) =>
+                        void runInlineSettingsUpdate({ faviconUrl: e.target.value || undefined })
+                      }
                       className="w-full text-xs p-2 border border-[#E8E2D6] rounded-md bg-white font-mono focus:outline-[#1B382B]"
                     />
                   </div>
@@ -4773,12 +4797,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <span>ICO, PNG, SVG (64×64 ready)</span>
                   <button
                     type="button"
-                    onClick={() =>
-                      onUpdateSettings({
-                        ...settings,
-                        faviconUrl: '/favicon.png',
-                      })
-                    }
+                    onClick={() => void runInlineSettingsUpdate({ faviconUrl: '/favicon.png' })}
                     className="text-[#1B382B] font-medium hover:underline flex items-center gap-0.5 cursor-pointer"
                   >
                     <Sparkles className="w-2.5 h-2.5" />
@@ -4815,10 +4834,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="checkbox"
                     checked={settings.allowEmailRegistration}
                     onChange={(e) =>
-                      onUpdateSettings({
-                        ...settings,
-                        allowEmailRegistration: e.target.checked,
-                      })
+                      void runInlineSettingsUpdate({ allowEmailRegistration: e.target.checked })
                     }
                     className="sr-only peer"
                   />
@@ -4840,10 +4856,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       type="checkbox"
                       checked={settings.allowGmailOAuth}
                       onChange={(e) =>
-                        onUpdateSettings({
-                          ...settings,
-                          allowGmailOAuth: e.target.checked,
-                        })
+                        void runInlineSettingsUpdate({ allowGmailOAuth: e.target.checked })
                       }
                       className="sr-only peer"
                     />
@@ -4860,10 +4873,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       type="text"
                       value={settings.googleClientId || ''}
                       onChange={(e) =>
-                        onUpdateSettings({
-                          ...settings,
-                          googleClientId: e.target.value,
-                        })
+                        void runInlineSettingsUpdate({ googleClientId: e.target.value })
                       }
                       placeholder="1234567890-abcdefg.apps.googleusercontent.com"
                       className="w-full p-2.5 bg-white border border-[#E8E2D6] rounded-lg font-mono text-xs"
@@ -4888,7 +4898,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <input
                   type="text"
                   value={settings.siteName}
-                  onChange={(e) => onUpdateSettings({ ...settings, siteName: e.target.value })}
+                  onChange={(e) => void runInlineSettingsUpdate({ siteName: e.target.value })}
                   className="w-full p-2.5 border border-[#E8E2D6] rounded-lg"
                 />
               </div>
@@ -4897,7 +4907,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <input
                   type="text"
                   value={settings.tagline}
-                  onChange={(e) => onUpdateSettings({ ...settings, tagline: e.target.value })}
+                  onChange={(e) => void runInlineSettingsUpdate({ tagline: e.target.value })}
                   placeholder="Hand-Carved Authentic New Zealand Greenstone by Jesse"
                   className="w-full p-2.5 border border-[#E8E2D6] rounded-lg"
                 />
@@ -4910,7 +4920,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       type="checkbox"
                       checked={settings.announcementEnabled}
                       onChange={(e) =>
-                        onUpdateSettings({ ...settings, announcementEnabled: e.target.checked })
+                        void runInlineSettingsUpdate({ announcementEnabled: e.target.checked })
                       }
                       className="accent-[#1B382B]"
                     />
@@ -4921,7 +4931,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={settings.announcementBanner}
                   onChange={(e) =>
-                    onUpdateSettings({ ...settings, announcementBanner: e.target.value })
+                    void runInlineSettingsUpdate({ announcementBanner: e.target.value })
                   }
                   className="w-full p-2.5 border border-[#E8E2D6] rounded-lg"
                 />
@@ -4931,7 +4941,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <input
                   type="text"
                   value={settings.gstNumber}
-                  onChange={(e) => onUpdateSettings({ ...settings, gstNumber: e.target.value })}
+                  onChange={(e) => void runInlineSettingsUpdate({ gstNumber: e.target.value })}
                   className="w-full p-2.5 border border-[#E8E2D6] rounded-lg font-mono"
                 />
               </div>
@@ -4940,7 +4950,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <input
                   type="email"
                   value={settings.contactEmail}
-                  onChange={(e) => onUpdateSettings({ ...settings, contactEmail: e.target.value })}
+                  onChange={(e) => void runInlineSettingsUpdate({ contactEmail: e.target.value })}
                   className="w-full p-2.5 border border-[#E8E2D6] rounded-lg"
                 />
               </div>
@@ -4949,7 +4959,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <input
                   type="text"
                   value={settings.contactPhone}
-                  onChange={(e) => onUpdateSettings({ ...settings, contactPhone: e.target.value })}
+                  onChange={(e) => void runInlineSettingsUpdate({ contactPhone: e.target.value })}
                   className="w-full p-2.5 border border-[#E8E2D6] rounded-lg"
                 />
               </div>
@@ -4958,7 +4968,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <input
                   type="text"
                   value={settings.workshopAddress}
-                  onChange={(e) => onUpdateSettings({ ...settings, workshopAddress: e.target.value })}
+                  onChange={(e) => void runInlineSettingsUpdate({ workshopAddress: e.target.value })}
                   className="w-full p-2.5 border border-[#E8E2D6] rounded-lg"
                 />
               </div>
@@ -4986,20 +4996,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 )}
                 <button
                   type="button"
-                  onClick={() => {
+                  disabled={settingsSaving}
+                  onClick={async () => {
                     setSettingsError(null);
+                    setSettingsSavedToast(false);
                     const parsed = validateWithSchema(siteSettingsUpdateSchema, settings);
                     if (!parsed.success) {
                       setSettingsError(parsed.error);
                       return;
                     }
-                    onUpdateSettings({ ...settings });
-                    setSettingsSavedToast(true);
-                    setTimeout(() => setSettingsSavedToast(false), 3000);
+                    setSettingsSaving(true);
+                    try {
+                      await onUpdateSettings({ ...settings });
+                      setSettingsSavedToast(true);
+                      setTimeout(() => setSettingsSavedToast(false), 3000);
+                    } catch (err) {
+                      setSettingsError(
+                        err instanceof Error ? err.message : 'Failed to save site settings.'
+                      );
+                    } finally {
+                      setSettingsSaving(false);
+                    }
                   }}
-                  className="py-1.5 px-3 bg-[#1B382B] text-white rounded-lg text-xs font-semibold hover:bg-[#2D5A46] transition-colors shadow-xs cursor-pointer"
+                  className="py-1.5 px-3 bg-[#1B382B] text-white rounded-lg text-xs font-semibold hover:bg-[#2D5A46] transition-colors shadow-xs cursor-pointer disabled:opacity-60"
                 >
-                  Save Settings
+                  {settingsSaving ? 'Saving...' : 'Save Settings'}
                 </button>
               </div>
             </div>
@@ -6194,29 +6215,40 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* TAB 6: ADMIN-ONLY GLOBAL SEO & OPEN GRAPH SETTINGS */}
       {activeTab === 'seo' && (
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             setSeoError(null);
+            setSeoSavedToast(false);
             const parsed = validateWithSchema(seoSettingsSchema, seoDraft);
             if (!parsed.success) {
               setSeoError(parsed.error);
               return;
             }
-            onUpdateSettings({
-              ...settings,
-              seoTitle: parsed.data.seoTitle,
-              seoDescription: parsed.data.seoDescription,
-              seoKeywords: parsed.data.seoKeywords,
-              ogTitle: parsed.data.ogTitle,
-              ogDescription: parsed.data.ogDescription,
-              ogImageUrl: parsed.data.ogImageUrl || undefined,
-              ogSiteName: parsed.data.ogSiteName || settings.siteName,
-              twitterCardType: parsed.data.twitterCardType,
-              canonicalUrl: parsed.data.canonicalUrl || '',
-              allowSearchIndexing: parsed.data.allowSearchIndexing,
-            });
-            setSeoSavedToast(true);
-            setTimeout(() => setSeoSavedToast(false), 3500);
+            setSeoSaving(true);
+            try {
+              await onUpdateSettings({
+                ...settings,
+                seoTitle: parsed.data.seoTitle,
+                seoDescription: parsed.data.seoDescription,
+                seoKeywords: parsed.data.seoKeywords,
+                ogTitle: parsed.data.ogTitle,
+                ogDescription: parsed.data.ogDescription,
+                ogImageUrl: parsed.data.ogImageUrl || undefined,
+                ogSiteName: parsed.data.ogSiteName || settings.siteName,
+                twitterCardType: parsed.data.twitterCardType,
+                canonicalUrl: parsed.data.canonicalUrl || '',
+                allowSearchIndexing: parsed.data.allowSearchIndexing,
+              });
+              setSeoSavedToast(true);
+              setTimeout(() => setSeoSavedToast(false), 3500);
+            } catch (err) {
+              console.error('[AdminDashboard] Failed to save SEO & Open Graph settings:', err);
+              setSeoError(
+                err instanceof Error ? err.message : 'Failed to save SEO & Open Graph settings.'
+              );
+            } finally {
+              setSeoSaving(false);
+            }
           }}
           className="space-y-6 max-w-5xl"
         >
@@ -6751,12 +6783,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Save / Reset Action Card */}
               <div className="bg-white rounded-2xl border border-[#E8E2D6] p-5 space-y-3 shadow-xs">
+                {seoError && (
+                  <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                    {seoError}
+                  </div>
+                )}
+                {seoSavedToast && (
+                  <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>SEO &amp; Open Graph Settings Saved</span>
+                  </div>
+                )}
                 <button
                   type="submit"
-                  className="w-full py-2.5 px-4 bg-[#1B382B] hover:bg-[#2D5A46] text-white rounded-xl text-xs font-semibold transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2"
+                  disabled={seoSaving}
+                  className="w-full py-2.5 px-4 bg-[#1B382B] hover:bg-[#2D5A46] text-white rounded-xl text-xs font-semibold transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   <CheckCircle2 className="w-4 h-4 text-[#7FA892]" />
-                  <span>Save SEO & Open Graph Settings</span>
+                  <span>{seoSaving ? 'Saving SEO Settings...' : 'Save SEO & Open Graph Settings'}</span>
                 </button>
                 <button
                   type="button"

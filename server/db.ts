@@ -433,11 +433,15 @@ export function getSiteSettings(): SiteSettings {
 
 export function updateSiteSettings(settings: SiteSettings): SiteSettings {
   const merged = { ...DEFAULT_SITE_SETTINGS, ...settings };
-  db.prepare('UPDATE site_settings SET data_json = ?, updated_at = ? WHERE id = 1').run(
-    JSON.stringify(merged),
-    new Date().toISOString()
-  );
-  return merged;
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO site_settings (id, data_json, updated_at)
+     VALUES (1, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       data_json = excluded.data_json,
+       updated_at = excluded.updated_at`
+  ).run(JSON.stringify(merged), now);
+  return getSiteSettings();
 }
 
 export function getAllProducts(): Product[] {
@@ -2457,6 +2461,25 @@ export function deletePageSeoMetadata(pageKey: string): boolean {
     .prepare('DELETE FROM page_seo_metadata WHERE page_key = ?')
     .run(normalizedKey);
   return res.changes > 0;
+}
+
+export function syncHomepageSeoMetadataFromSettings(settings: SiteSettings): void {
+  const existingRoot = db
+    .prepare("SELECT page_key FROM page_seo_metadata WHERE page_key = '/'")
+    .get() as { page_key: string } | undefined;
+  if (!existingRoot) return;
+
+  const now = new Date().toISOString();
+  db.prepare(
+    `UPDATE page_seo_metadata
+     SET seo_title = ?, meta_description = ?, keywords = ?, updated_at = ?
+     WHERE page_key = '/'`
+  ).run(
+    (settings.seoTitle || '').trim(),
+    (settings.seoDescription || '').trim(),
+    (settings.seoKeywords || '').trim(),
+    now
+  );
 }
 
 export function createEmailUser(params: {

@@ -403,6 +403,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
   }, [isOpen, items.length]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
+
   const stripePromise: Promise<Stripe | null> | null = useMemo(() => {
     if (!publishableKey) return null;
     return loadStripe(publishableKey);
@@ -664,19 +673,24 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const displayTotal = pendingOrder?.totalCents ?? livePricing.totalCents;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#111C16]/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="checkout-modal-title"
+      className="fixed inset-0 z-50 overflow-y-auto bg-[#111C16]/60 backdrop-blur-xs flex items-center justify-center p-4"
+    >
       <div className="bg-white rounded-2xl border border-[#E8E2D6] max-w-2xl w-full shadow-2xl overflow-hidden my-8">
         {/* Modal Header */}
         <div className="p-5 bg-[#FAF9F6] border-b border-[#E8E2D6] flex items-center justify-between">
           <div className="flex items-center gap-2">
             {isFullyCoveredByGiftCard && step === 'details' ? (
-              <Gift className="w-4 h-4 text-[#1B382B]" />
+              <Gift className="w-4 h-4 text-[#1B382B]" aria-hidden="true" />
             ) : isCashOnPickup && step === 'details' ? (
-              <Banknote className="w-4 h-4 text-[#1B382B]" />
+              <Banknote className="w-4 h-4 text-[#1B382B]" aria-hidden="true" />
             ) : (
-              <Lock className="w-4 h-4 text-[#1B382B]" />
+              <Lock className="w-4 h-4 text-[#1B382B]" aria-hidden="true" />
             )}
-            <span className="font-display text-base font-bold text-[#18231C]">
+            <h2 id="checkout-modal-title" className="font-display text-base font-bold text-[#18231C]">
               {step === 'details' &&
                 (isFullyCoveredByGiftCard
                   ? '1. Gift Card Redemption & Delivery Details'
@@ -693,14 +707,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   : completedOrder?.paymentMethod === 'CASH_ON_PICKUP'
                   ? 'Pickup Order Confirmed — Pay Cash on Collection'
                   : 'Order Confirmed & Blessed')}
-            </span>
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[#526058] hover:text-[#18231C] rounded-lg cursor-pointer"
+            aria-label="Close checkout"
+            className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center text-[#526058] hover:text-[#18231C] rounded-lg cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 

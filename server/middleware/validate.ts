@@ -11,9 +11,11 @@ export function validateBody<T extends z.ZodType>(schema: T) {
   return (req: ValidatedRequest<z.infer<T>>, res: Response, next: NextFunction) => {
     const parsed = schema.safeParse(req.body ?? {});
     if (!parsed.success) {
+      const fieldErrors = extractZodFieldErrors(parsed.error);
+      console.warn(`[validateBody] ${req.method} ${req.originalUrl} rejected:`, fieldErrors);
       return res.status(400).json({
         error: formatZodError(parsed.error),
-        fieldErrors: extractZodFieldErrors(parsed.error),
+        fieldErrors,
       });
     }
     req.validatedBody = parsed.data;

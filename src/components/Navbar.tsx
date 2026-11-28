@@ -93,31 +93,34 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="sticky top-0 z-40 bg-[#FAF9F6]/80 backdrop-blur-xl border-b border-white/60 shadow-xs">
       {/* Announcement Banner with subtle glass touch */}
       {settings.announcementEnabled && settings.announcementBanner && (
-        <div className="bg-[#12241B]/90 backdrop-blur-md text-[#FAF9F6] px-4 py-2 text-xs font-sans-ui text-center tracking-wide flex items-center justify-center gap-2 border-b border-white/10">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#7FA892]" />
-          <span>{settings.announcementBanner}</span>
+        <div className="bg-[#12241B]/90 backdrop-blur-md text-[#FAF9F6] px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-xs font-sans-ui text-center tracking-wide flex items-center justify-center gap-1.5 sm:gap-2 border-b border-white/10">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#7FA892] shrink-0" aria-hidden="true" />
+          <span className="truncate">{settings.announcementBanner}</span>
         </div>
       )}
 
       {/* Top Bar: Clean 3-zone contract with English-first navigation */}
-      <div className="max-w-7xl mx-auto px-6 h-20 sm:h-24 flex items-center justify-between gap-4 lg:gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Zone 1: Brand Logo + Site Name & Tagline */}
         <button
+          type="button"
           onClick={() => setCurrentTab('store')}
-          className="text-left group cursor-pointer focus:outline-none flex items-center gap-3.5 shrink-0"
+          className="text-left group cursor-pointer flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1 lg:flex-initial"
           title={settings.siteName}
-          aria-label={settings.siteName}
+          aria-label={`${settings.siteName} home`}
         >
           {settings.logoUrl ? (
-            <div className="h-16 sm:h-[76px] max-w-[150px] flex items-center justify-center shrink-0">
+            <div className="h-9 sm:h-16 max-w-[64px] sm:max-w-[140px] flex items-center justify-center shrink-0">
               <img
                 src={settings.logoUrl}
-                alt={settings.siteName}
-                className="h-16 sm:h-[76px] w-auto max-w-full object-contain filter drop-shadow-xs transition-transform duration-200 group-hover:scale-[1.03]"
+                alt={`${settings.siteName} logo`}
+                width={140}
+                height={64}
+                className="h-9 sm:h-16 w-auto max-w-full object-contain filter drop-shadow-xs transition-transform duration-200 group-hover:scale-[1.03]"
               />
             </div>
           ) : (
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1B382B] to-[#2D5A46] flex items-center justify-center text-white shadow-sm border border-white/30 shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#1B382B] to-[#2D5A46] flex items-center justify-center text-white shadow-sm border border-white/30 shrink-0">
               <span className="font-display font-bold text-base">
                 {settings.siteName?.charAt(0)?.toUpperCase() || 'P'}
               </span>
@@ -125,17 +128,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           <div className="min-w-0">
-            <span className="font-display text-base sm:text-xl tracking-[0.15em] font-bold text-[#18231C] group-hover:text-[#1B382B] transition-colors whitespace-nowrap block leading-tight">
+            <span className="font-display text-sm sm:text-xl tracking-[0.08em] sm:tracking-[0.15em] font-bold text-[#18231C] group-hover:text-[#1B382B] transition-colors truncate block leading-tight">
               {settings.siteName.toUpperCase()}
             </span>
-            <span className="text-[10px] sm:text-[11px] tracking-[0.06em] text-[#526058] font-sans-ui block leading-tight mt-0.5 truncate max-w-[190px] sm:max-w-[270px]">
+            <span className="hidden sm:block text-[11px] tracking-[0.06em] text-[#526058] font-sans-ui leading-tight mt-0.5 truncate max-w-[270px]">
               {settings.tagline || 'New Zealand Greenstone'}
             </span>
           </div>
         </button>
 
         {/* Zone 2: English-first clear navigation links */}
-        <nav className="hidden lg:flex items-center gap-3 xl:gap-5 text-sm font-sans-ui font-medium text-[#526058]">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-3 xl:gap-5 text-sm font-sans-ui font-medium text-[#526058]">
           <button
             onClick={() => setCurrentTab('store')}
             className={`whitespace-nowrap shrink-0 transition-all py-1.5 px-2.5 rounded-lg cursor-pointer ${
@@ -190,14 +193,14 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Zone 3: Account Login / Profile Dropdown & Cart */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {!currentUser ? (
             <button
               type="button"
               onClick={onOpenAuth}
-              className="px-3.5 py-2 rounded-xl text-xs font-sans-ui font-semibold glass-panel text-[#18231C] hover:bg-white flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer border border-[#E8E2D6]"
+              className="px-3 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs font-sans-ui font-semibold glass-panel text-[#18231C] hover:bg-white flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer border border-[#E8E2D6]"
             >
-              <LogIn className="w-3.5 h-3.5 text-[#1B382B]" />
+              <LogIn className="w-3.5 h-3.5 text-[#1B382B]" aria-hidden="true" />
               <span>Login</span>
             </button>
           ) : (
@@ -207,7 +210,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => setIsMenuOpen((prev) => !prev)}
                 aria-expanded={isMenuOpen}
                 aria-haspopup="menu"
-                className={`px-3.5 py-2 rounded-xl text-xs font-sans-ui font-semibold flex items-center gap-2 transition-all whitespace-nowrap cursor-pointer ${
+                aria-label={`Account menu for ${currentUser.firstName}`}
+                className={`px-3 sm:px-3.5 py-2 min-h-[44px] sm:min-h-[40px] rounded-xl text-xs font-sans-ui font-semibold flex items-center gap-2 transition-all whitespace-nowrap cursor-pointer ${
                   currentTab === 'dashboard' || isMenuOpen
                     ? 'bg-[#1B382B] text-white shadow-sm'
                     : 'glass-panel text-[#18231C] hover:bg-white border border-[#E8E2D6]'
@@ -377,10 +381,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           <button
+            type="button"
             onClick={openCart}
-            className="relative px-4 py-2 text-xs font-sans-ui font-medium text-white bg-gradient-to-r from-[#1B382B] to-[#2D5A46] hover:from-[#12241B] hover:to-[#1B382B] rounded-xl transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer shadow-md hover:shadow-lg border border-white/20"
+            aria-label={cartCount > 0 ? `Open shopping cart, ${cartCount} items` : 'Open shopping cart'}
+            className="relative px-3.5 sm:px-4 py-2 min-h-[44px] min-w-[44px] sm:min-h-[40px] text-xs font-sans-ui font-medium text-white bg-gradient-to-r from-[#1B382B] to-[#2D5A46] hover:from-[#12241B] hover:to-[#1B382B] rounded-xl transition-all flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer shadow-md hover:shadow-lg border border-white/20"
           >
-            <ShoppingCart className="w-4 h-4 text-[#7FA892]" />
+            <ShoppingCart className="w-4 h-4 text-[#7FA892]" aria-hidden="true" />
             <span className="hidden sm:inline">Cart</span>
             {cartCount > 0 && (
               <span className="bg-[#C29B38] text-white text-[11px] font-bold px-1.5 py-0.2 rounded-full tabular-nums shadow-xs">
@@ -392,48 +398,61 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Mobile subnavigation bar */}
-      <div className="lg:hidden flex items-center justify-around border-t border-white/60 px-4 py-2 bg-white/70 backdrop-blur-md text-xs font-sans-ui overflow-x-auto">
+      <nav
+        aria-label="Mobile section navigation"
+        className="lg:hidden flex items-center justify-between gap-1 border-t border-white/60 px-3 py-0.5 bg-white/80 backdrop-blur-md text-xs font-sans-ui overflow-x-auto"
+      >
         <button
+          type="button"
           onClick={() => setCurrentTab('store')}
-          className={`py-1 px-2 whitespace-nowrap ${
+          aria-current={currentTab === 'store' ? 'page' : undefined}
+          className={`min-h-[36px] px-2.5 whitespace-nowrap shrink-0 cursor-pointer ${
             currentTab === 'store' ? 'text-[#1B382B] font-bold' : 'text-[#526058]'
           }`}
         >
           Collection
         </button>
         <button
+          type="button"
           onClick={() => setCurrentTab('gallery')}
-          className={`py-1 px-2 whitespace-nowrap ${
+          aria-current={currentTab === 'gallery' ? 'page' : undefined}
+          className={`min-h-[36px] px-2.5 whitespace-nowrap shrink-0 cursor-pointer ${
             currentTab === 'gallery' ? 'text-[#1B382B] font-bold' : 'text-[#526058]'
           }`}
         >
           Gallery
         </button>
         <button
+          type="button"
           onClick={() => setCurrentTab('story')}
-          className={`py-1 px-2 whitespace-nowrap ${
+          aria-current={currentTab === 'story' ? 'page' : undefined}
+          className={`min-h-[36px] px-2.5 whitespace-nowrap shrink-0 cursor-pointer ${
             currentTab === 'story' ? 'text-[#1B382B] font-bold' : 'text-[#526058]'
           }`}
         >
           About Jesse
         </button>
         <button
+          type="button"
           onClick={() => setCurrentTab('custom')}
-          className={`py-1 px-2 whitespace-nowrap ${
+          aria-current={currentTab === 'custom' ? 'page' : undefined}
+          className={`min-h-[36px] px-2.5 whitespace-nowrap shrink-0 cursor-pointer ${
             currentTab === 'custom' ? 'text-[#1B382B] font-bold' : 'text-[#526058]'
           }`}
         >
           Custom
         </button>
         <button
+          type="button"
           onClick={() => setCurrentTab('provenance')}
-          className={`py-1 px-2 whitespace-nowrap ${
+          aria-current={currentTab === 'provenance' ? 'page' : undefined}
+          className={`min-h-[36px] px-2.5 whitespace-nowrap shrink-0 cursor-pointer ${
             currentTab === 'provenance' ? 'text-[#1B382B] font-bold' : 'text-[#526058]'
           }`}
         >
           Authenticity
         </button>
-      </div>
+      </nav>
     </header>
   );
 };

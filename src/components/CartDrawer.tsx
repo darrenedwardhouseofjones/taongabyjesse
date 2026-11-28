@@ -127,30 +127,45 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     return () => clearInterval(interval);
   }, [hasUniquePiece, items.length]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   const minutes = Math.floor(timeLeftSec / 60);
   const seconds = timeLeftSec % 60;
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cart-drawer-title"
+      className="fixed inset-0 z-50 overflow-hidden"
+    >
       {/* Frosted Backdrop */}
       <div
         onClick={onClose}
+        aria-hidden="true"
         className="absolute inset-0 bg-[#111C16]/50 backdrop-blur-sm transition-opacity"
       />
 
       {/* Drawer content */}
-      <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
+      <div className="absolute inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
         <div className="w-screen max-w-md bg-white/95 backdrop-blur-2xl border-l border-white/60 flex flex-col shadow-2xl">
           {/* Drawer Header */}
           <div className="p-6 border-b border-[#E8E2D6] flex items-center justify-between bg-[#FAF9F6]/80 backdrop-blur-md">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-[#1B382B] text-[#7FA892] flex items-center justify-center">
-                <ShoppingCart className="w-5 h-5 text-white" />
+                <ShoppingCart className="w-5 h-5 text-white" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="font-display text-base font-bold text-[#18231C]">
+                <h2 id="cart-drawer-title" className="font-display text-base font-bold text-[#18231C]">
                   Your Cart
                 </h2>
                 <span className="text-[10px] text-[#526058] uppercase tracking-wider block">
@@ -159,10 +174,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 text-[#526058] hover:text-[#18231C] rounded-xl transition-colors cursor-pointer"
+              aria-label="Close shopping cart"
+              className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center text-[#526058] hover:text-[#18231C] rounded-xl transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -220,21 +237,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         {formatNZD(item.product.priceCents * item.quantity)}
                       </span>
                       {item.product.isUniquePiece ? (
-                        <span className="text-[10px] text-[#C29B38] font-bold">
+                        <span className="text-[10px] text-[#8A6B1C] font-bold">
                           Unique 1-of-1 Piece
                         </span>
                       ) : (
                         <div className="flex items-center gap-1.5 text-xs">
                           <button
+                            type="button"
+                            aria-label={`Decrease quantity of ${item.product.title}`}
                             onClick={() =>
                               onUpdateQuantity(item.product.id, Math.max(1, item.quantity - 1))
                             }
-                            className="w-6 h-6 rounded-lg border border-[#E8E2D6] bg-white text-[#18231C] flex items-center justify-center hover:bg-[#FAF9F6] cursor-pointer"
+                            className="w-9 h-9 sm:w-7 sm:h-7 rounded-lg border border-[#E8E2D6] bg-white text-[#18231C] flex items-center justify-center hover:bg-[#FAF9F6] cursor-pointer"
                           >
                             -
                           </button>
-                          <span className="font-mono text-xs px-1.5">{item.quantity}</span>
+                          <span className="font-mono text-xs px-1.5 tabular-nums">{item.quantity}</span>
                           <button
+                            type="button"
+                            aria-label={`Increase quantity of ${item.product.title}`}
                             disabled={!item.product.isMadeToOrder && item.quantity >= item.product.quantity}
                             onClick={() =>
                               onUpdateQuantity(
@@ -244,7 +265,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                   : Math.min(item.product.quantity, item.quantity + 1)
                               )
                             }
-                            className="w-6 h-6 rounded-lg border border-[#E8E2D6] bg-white text-[#18231C] flex items-center justify-center hover:bg-[#FAF9F6] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="w-9 h-9 sm:w-7 sm:h-7 rounded-lg border border-[#E8E2D6] bg-white text-[#18231C] flex items-center justify-center hover:bg-[#FAF9F6] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             +
                           </button>
@@ -253,11 +274,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={() => onRemoveItem(item.product.id)}
-                    className="text-[#526058] hover:text-red-600 transition-colors self-start p-1 cursor-pointer"
+                    aria-label={`Remove ${item.product.title} from cart`}
+                    className="text-[#526058] hover:text-red-600 transition-colors self-start p-2 cursor-pointer"
                     title="Remove item"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               ))
@@ -338,9 +361,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <span className="text-[10px] text-[#526058]">Direct to door</span>
                   </label>
                   <select
+                    aria-label="Select insured courier delivery service"
                     value={selectedServiceId}
                     onChange={(e) => onSelectService(e.target.value)}
-                    className="w-full text-xs p-3 border border-[#E8E2D6] rounded-xl bg-white text-[#18231C] focus:outline-none focus:border-[#1B382B]"
+                    className="w-full text-base sm:text-xs p-3 border border-[#E8E2D6] rounded-xl bg-white text-[#18231C] focus:border-[#1B382B]"
                   >
                     {allServices.map((service) => {
                       const courier = couriers.find((c) => c.id === service.courierId);
@@ -371,10 +395,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="flex gap-2">
                 <input
                   type="text"
+                  aria-label="Promo code"
                   placeholder="Promo code..."
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value)}
-                  className="flex-1 text-xs p-2.5 border border-[#E8E2D6] rounded-xl focus:outline-none focus:border-[#1B382B] font-mono uppercase"
+                  className="flex-1 text-base sm:text-xs p-2.5 border border-[#E8E2D6] rounded-xl focus:border-[#1B382B] font-mono uppercase placeholder:text-[#526058]"
                 />
                 {discountCode ? (
                   <button
@@ -433,10 +458,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <div className="flex gap-2">
                     <input
                       type="text"
+                      aria-label="Digital gift card code"
                       placeholder="PA-GIFT-XXXX-XXXX"
                       value={giftCardInput}
                       onChange={(e) => setGiftCardInput(e.target.value.toUpperCase())}
-                      className="flex-1 text-xs p-2.5 border border-[#E8E2D6] rounded-xl focus:outline-none focus:border-[#1B382B] font-mono uppercase"
+                      className="flex-1 text-base sm:text-xs p-2.5 border border-[#E8E2D6] rounded-xl focus:border-[#1B382B] font-mono uppercase placeholder:text-[#526058]"
                     />
                     {giftCardCode ? (
                       <button
