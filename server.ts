@@ -562,11 +562,29 @@ async function startServer() {
     let maxAgeSeconds = 604800; // 7 days default
 
     if (cleanPath === '/logo.png') {
-      candidateRel = path.join('public', 'logo.webp');
+      const requestedWidth = parseInt(String(req.query.w || req.query.width || ''), 10);
+      if (requestedWidth <= 200 && fs.existsSync(path.resolve(process.cwd(), 'public', 'logo-180w.webp'))) {
+        candidateRel = path.join('public', 'logo-180w.webp');
+      } else {
+        candidateRel = path.join('public', 'logo.webp');
+      }
       maxAgeSeconds = 604800;
     } else if (/^\/src\/assets\/images\/[^/]+\.(jpe?g|png)$/i.test(cleanPath)) {
-      const base = cleanPath.replace(/\.(jpe?g|png)$/i, '.webp').replace(/^\/+/, '');
-      candidateRel = base;
+      const requestedWidth = parseInt(String(req.query.w || req.query.width || ''), 10);
+      if (requestedWidth > 0) {
+        const variantRel = cleanPath
+          .replace(/\.(jpe?g|png)$/i, `-${requestedWidth}w.webp`)
+          .replace(/^\/+/, '');
+        const absVariant = path.resolve(process.cwd(), variantRel);
+        if (fs.existsSync(absVariant)) {
+          candidateRel = variantRel;
+        }
+      }
+
+      if (!candidateRel) {
+        const base = cleanPath.replace(/\.(jpe?g|png)$/i, '.webp').replace(/^\/+/, '');
+        candidateRel = base;
+      }
       maxAgeSeconds = 2592000; // 30 days
     }
 
@@ -672,6 +690,26 @@ async function startServer() {
     }
 
     next();
+  });
+
+  // --- Production Container & Monitoring Health Probe ---
+  app.get(['/api/health', '/health'], (_req, res) => {
+    try {
+      const settings = getSiteSettings();
+      res.status(200).json({
+        status: 'ok',
+        app: settings.siteName || 'Taonga by Jesse',
+        uptimeSeconds: Math.floor(process.uptime()),
+        timestamp: new Date().toISOString(),
+        database: 'connected',
+      });
+    } catch (err) {
+      res.status(503).json({
+        status: 'unhealthy',
+        database: 'error',
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
   });
 
   // --- Stripe Webhook (MUST mount BEFORE express.json() so req.body stays raw Buffer) ---
@@ -4289,32 +4327,99 @@ async function startServer() {
     const allow = settings.allowSearchIndexing !== false;
     const body = allow
       ? [
+          '# Taonga by Jesse — Search Engine & AI Agent Crawl Policy',
           'User-agent: *',
-          'Allow: /',
+          'Allow: /$',
+          'Allow: /?tab=store',
+          'Allow: /?tab=gallery',
+          'Allow: /?tab=provenance',
+          'Allow: /?tab=custom',
+          'Allow: /?tab=story',
+          'Allow: /?tab=policies',
+          'Allow: /assets/',
+          'Allow: /src/assets/',
+          'Allow: /llms.txt',
+          'Allow: /llms-full.txt',
+          'Allow: /api/agent/',
+          'Allow: /api/openapi.json',
           'Disallow: /api/admin/',
+          'Disallow: /api/auth/',
+          'Disallow: /api/orders/',
+          'Disallow: /api/checkout/',
+          'Disallow: /api/payments/',
+          'Disallow: /api/stripe/',
+          'Disallow: /api/paypal/',
+          'Disallow: /api/webhooks/',
+          'Disallow: /api/custom-requests/',
           'Disallow: /?tab=dashboard',
+          'Disallow: /?tab=cart',
+          'Disallow: /?add=',
+          'Disallow: /?items=',
+          'Disallow: /*checkout=1',
+          'Disallow: /*cart=1',
           '',
           '# Explicit AI Search & Shopping Agent Access',
           'User-agent: OAI-SearchBot',
-          'Allow: /',
+          'Allow: /$',
+          'Allow: /?tab=store',
+          'Allow: /?tab=gallery',
+          'Allow: /?tab=provenance',
+          'Allow: /llms.txt',
+          'Allow: /llms-full.txt',
+          'Allow: /api/agent/',
+          'Allow: /api/openapi.json',
+          'Disallow: /api/admin/',
+          'Disallow: /?tab=dashboard',
           '',
           'User-agent: ChatGPT-User',
-          'Allow: /',
+          'Allow: /$',
+          'Allow: /?tab=store',
+          'Allow: /?tab=gallery',
+          'Allow: /?tab=provenance',
+          'Allow: /llms.txt',
+          'Allow: /api/agent/',
+          'Disallow: /api/admin/',
+          'Disallow: /?tab=dashboard',
           '',
           'User-agent: GPTBot',
-          'Allow: /',
+          'Allow: /$',
+          'Allow: /?tab=store',
+          'Allow: /?tab=gallery',
+          'Allow: /?tab=provenance',
+          'Disallow: /api/admin/',
+          'Disallow: /?tab=dashboard',
           '',
           'User-agent: PerplexityBot',
-          'Allow: /',
+          'Allow: /$',
+          'Allow: /?tab=store',
+          'Allow: /?tab=gallery',
+          'Allow: /?tab=provenance',
+          'Disallow: /api/admin/',
+          'Disallow: /?tab=dashboard',
           '',
           'User-agent: ClaudeBot',
-          'Allow: /',
+          'Allow: /$',
+          'Allow: /?tab=store',
+          'Allow: /?tab=gallery',
+          'Allow: /?tab=provenance',
+          'Disallow: /api/admin/',
+          'Disallow: /?tab=dashboard',
           '',
           'User-agent: Claude-User',
-          'Allow: /',
+          'Allow: /$',
+          'Allow: /?tab=store',
+          'Allow: /?tab=gallery',
+          'Allow: /?tab=provenance',
+          'Disallow: /api/admin/',
+          'Disallow: /?tab=dashboard',
           '',
           'User-agent: Google-Extended',
-          'Allow: /',
+          'Allow: /$',
+          'Allow: /?tab=store',
+          'Allow: /?tab=gallery',
+          'Allow: /?tab=provenance',
+          'Disallow: /api/admin/',
+          'Disallow: /?tab=dashboard',
           '',
           `Sitemap: ${origin}/sitemap.xml`,
           `# AI Agent Store Guide: ${origin}/llms.txt`,

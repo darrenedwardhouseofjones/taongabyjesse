@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { CartItem, Product, UserProfile, WishlistItem } from '../types';
 import { formatNZD } from '../utils/pricing';
+import { ResponsiveImage } from '../utils/responsiveImages';
 import type { WishlistToggleInput } from './GalleryView';
 
 interface StorefrontViewProps {
@@ -153,13 +154,11 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
       <section className="relative w-full h-[75vh] min-h-[500px] max-h-[680px] overflow-hidden flex items-center">
         {/* Full-width High-Quality Background Image: Master carver actively shaping the greenstone piece */}
         <div className="absolute inset-0 z-0">
-          <img
+          <ResponsiveImage
             src="/src/assets/images/jesse_carving_hero_1794557997280.jpg"
             alt="Jesse hand-carving a glowing green New Zealand pounamu pendant with a diamond rotary tool in his Napier workshop"
-            width={1376}
-            height={768}
-            fetchPriority="high"
-            decoding="sync"
+            sizes="100vw"
+            priority={true}
             className="w-full h-full object-cover object-right filter brightness-[0.96] contrast-105"
             referrerPolicy="no-referrer"
           />
@@ -468,13 +467,10 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                 >
                   {/* Product Image Container */}
                   <div className="relative aspect-4/3 bg-[#FAF9F6] overflow-hidden">
-                    <img
+                    <ResponsiveImage
                       src={product.images[0]}
                       alt={product.title}
-                      width={800}
-                      height={600}
-                      loading="lazy"
-                      decoding="async"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
                       className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700"
                       referrerPolicy="no-referrer"
                     />
@@ -693,13 +689,10 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               {/* Left Image */}
               <div className="md:col-span-6 space-y-3">
                 <div className="aspect-4/3 rounded-2xl overflow-hidden border border-white/80 bg-[#FAF9F6] shadow-sm">
-                  <img
+                  <ResponsiveImage
                     src={activeProductModal.images[0]}
                     alt={activeProductModal.title}
-                    width={800}
-                    height={600}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(max-width: 768px) 100vw, 420px"
                     className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"
                   />

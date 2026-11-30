@@ -21,6 +21,7 @@ import {
   UserProfile,
   WishlistItem,
 } from '../types';
+import { ResponsiveImage } from '../utils/responsiveImages';
 
 export interface WishlistToggleInput {
   itemId: string;
@@ -439,13 +440,10 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                       </span>
                     </div>
                   ) : (
-                    <img
+                    <ResponsiveImage
                       src={entry.image}
                       alt={entry.title}
-                      width={800}
-                      height={600}
-                      loading="lazy"
-                      decoding="async"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
                       referrerPolicy="no-referrer"
                       onClick={() => setSelectedEntry(entry)}
                       onError={() =>
@@ -572,13 +570,10 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               <div className="md:col-span-6 space-y-4">
                 <div className="aspect-4/3 rounded-2xl overflow-hidden bg-[#FAF9F6] border border-[#E8E2D6]">
                   {selectedEntry.image && !failedImages[selectedEntry.id] ? (
-                    <img
+                    <ResponsiveImage
                       src={selectedEntry.image}
                       alt={selectedEntry.title}
-                      width={800}
-                      height={600}
-                      loading="lazy"
-                      decoding="async"
+                      sizes="(max-width: 768px) 100vw, 420px"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />

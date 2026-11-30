@@ -1,0 +1,462 @@
+{
+  "artisan_carving_pounamu_1794477801641.jpg": {
+    "originalFilename": "artisan_carving_pounamu_1794477801641.jpg",
+    "originalPath": "/src/assets/images/artisan_carving_pounamu_1794477801641.jpg",
+    "originalWidth": 1376,
+    "originalHeight": 768,
+    "aspectRatio": 1.7917,
+    "originalSizeBytes": 139691,
+    "webpFilename": "artisan_carving_pounamu_1794477801641.webp",
+    "webpUrl": "/src/assets/images/artisan_carving_pounamu_1794477801641.webp",
+    "webpSizeBytes": 89042,
+    "savingsPercent": 36.3,
+    "variants": [
+      {
+        "width": 480,
+        "height": 268,
+        "filename": "artisan_carving_pounamu_1794477801641-480w.webp",
+        "url": "/src/assets/images/artisan_carving_pounamu_1794477801641-480w.webp",
+        "sizeBytes": 17668,
+        "sizeKb": 17.3
+      },
+      {
+        "width": 800,
+        "height": 447,
+        "filename": "artisan_carving_pounamu_1794477801641-800w.webp",
+        "url": "/src/assets/images/artisan_carving_pounamu_1794477801641-800w.webp",
+        "sizeBytes": 37874,
+        "sizeKb": 37
+      },
+      {
+        "width": 1200,
+        "height": 670,
+        "filename": "artisan_carving_pounamu_1794477801641-1200w.webp",
+        "url": "/src/assets/images/artisan_carving_pounamu_1794477801641-1200w.webp",
+        "sizeBytes": 69382,
+        "sizeKb": 67.8
+      }
+    ]
+  },
+  "custom_carving_workshop_1794468032796.jpg": {
+    "originalFilename": "custom_carving_workshop_1794468032796.jpg",
+    "originalPath": "/src/assets/images/custom_carving_workshop_1794468032796.jpg",
+    "originalWidth": 960,
+    "originalHeight": 717,
+    "aspectRatio": 1.3389,
+    "originalSizeBytes": 130776,
+    "webpFilename": "custom_carving_workshop_1794468032796.webp",
+    "webpUrl": "/src/assets/images/custom_carving_workshop_1794468032796.webp",
+    "webpSizeBytes": 99186,
+    "savingsPercent": 24.2,
+    "variants": [
+      {
+        "width": 480,
+        "height": 359,
+        "filename": "custom_carving_workshop_1794468032796-480w.webp",
+        "url": "/src/assets/images/custom_carving_workshop_1794468032796-480w.webp",
+        "sizeBytes": 35104,
+        "sizeKb": 34.3
+      },
+      {
+        "width": 800,
+        "height": 598,
+        "filename": "custom_carving_workshop_1794468032796-800w.webp",
+        "url": "/src/assets/images/custom_carving_workshop_1794468032796-800w.webp",
+        "sizeBytes": 73742,
+        "sizeKb": 72
+      }
+    ]
+  },
+  "gallery_inanga_pikorua_1794950532518.jpg": {
+    "originalFilename": "gallery_inanga_pikorua_1794950532518.jpg",
+    "originalPath": "/src/assets/images/gallery_inanga_pikorua_1794950532518.jpg",
+    "originalWidth": 960,
+    "originalHeight": 717,
+    "aspectRatio": 1.3389,
+    "originalSizeBytes": 129272,
+    "webpFilename": "gallery_inanga_pikorua_1794950532518.webp",
+    "webpUrl": "/src/assets/images/gallery_inanga_pikorua_1794950532518.webp",
+    "webpSizeBytes": 107434,
+    "savingsPercent": 16.9,
+    "variants": [
+      {
+        "width": 480,
+        "height": 359,
+        "filename": "gallery_inanga_pikorua_1794950532518-480w.webp",
+        "url": "/src/assets/images/gallery_inanga_pikorua_1794950532518-480w.webp",
+        "sizeBytes": 39634,
+        "sizeKb": 38.7
+      },
+      {
+        "width": 800,
+        "height": 598,
+        "filename": "gallery_inanga_pikorua_1794950532518-800w.webp",
+        "url": "/src/assets/images/gallery_inanga_pikorua_1794950532518-800w.webp",
+        "sizeBytes": 82414,
+        "sizeKb": 80.5
+      }
+    ]
+  },
+  "gallery_manaia_paua_1794950533516.jpg": {
+    "originalFilename": "gallery_manaia_paua_1794950533516.jpg",
+    "originalPath": "/src/assets/images/gallery_manaia_paua_1794950533516.jpg",
+    "originalWidth": 960,
+    "originalHeight": 717,
+    "aspectRatio": 1.3389,
+    "originalSizeBytes": 115100,
+    "webpFilename": "gallery_manaia_paua_1794950533516.webp",
+    "webpUrl": "/src/assets/images/gallery_manaia_paua_1794950533516.webp",
+    "webpSizeBytes": 86372,
+    "savingsPercent": 25,
+    "variants": [
+      {
+        "width": 480,
+        "height": 359,
+        "filename": "gallery_manaia_paua_1794950533516-480w.webp",
+        "url": "/src/assets/images/gallery_manaia_paua_1794950533516-480w.webp",
+        "sizeBytes": 30424,
+        "sizeKb": 29.7
+      },
+      {
+        "width": 800,
+        "height": 598,
+        "filename": "gallery_manaia_paua_1794950533516-800w.webp",
+        "url": "/src/assets/images/gallery_manaia_paua_1794950533516-800w.webp",
+        "sizeBytes": 65866,
+        "sizeKb": 64.3
+      }
+    ]
+  },
+  "gallery_tangiwai_roimata_1794950532051.jpg": {
+    "originalFilename": "gallery_tangiwai_roimata_1794950532051.jpg",
+    "originalPath": "/src/assets/images/gallery_tangiwai_roimata_1794950532051.jpg",
+    "originalWidth": 960,
+    "originalHeight": 717,
+    "aspectRatio": 1.3389,
+    "originalSizeBytes": 103996,
+    "webpFilename": "gallery_tangiwai_roimata_1794950532051.webp",
+    "webpUrl": "/src/assets/images/gallery_tangiwai_roimata_1794950532051.webp",
+    "webpSizeBytes": 72046,
+    "savingsPercent": 30.7,
+    "variants": [
+      {
+        "width": 480,
+        "height": 359,
+        "filename": "gallery_tangiwai_roimata_1794950532051-480w.webp",
+        "url": "/src/assets/images/gallery_tangiwai_roimata_1794950532051-480w.webp",
+        "sizeBytes": 28540,
+        "sizeKb": 27.9
+      },
+      {
+        "width": 800,
+        "height": 598,
+        "filename": "gallery_tangiwai_roimata_1794950532051-800w.webp",
+        "url": "/src/assets/images/gallery_tangiwai_roimata_1794950532051-800w.webp",
+        "sizeBytes": 55990,
+        "sizeKb": 54.7
+      }
+    ]
+  },
+  "greenstone_carving_work_1794478051161.jpg": {
+    "originalFilename": "greenstone_carving_work_1794478051161.jpg",
+    "originalPath": "/src/assets/images/greenstone_carving_work_1794478051161.jpg",
+    "originalWidth": 1376,
+    "originalHeight": 768,
+    "aspectRatio": 1.7917,
+    "originalSizeBytes": 200196,
+    "webpFilename": "greenstone_carving_work_1794478051161.webp",
+    "webpUrl": "/src/assets/images/greenstone_carving_work_1794478051161.webp",
+    "webpSizeBytes": 150414,
+    "savingsPercent": 24.9,
+    "variants": [
+      {
+        "width": 480,
+        "height": 268,
+        "filename": "greenstone_carving_work_1794478051161-480w.webp",
+        "url": "/src/assets/images/greenstone_carving_work_1794478051161-480w.webp",
+        "sizeBytes": 31362,
+        "sizeKb": 30.6
+      },
+      {
+        "width": 800,
+        "height": 447,
+        "filename": "greenstone_carving_work_1794478051161-800w.webp",
+        "url": "/src/assets/images/greenstone_carving_work_1794478051161-800w.webp",
+        "sizeBytes": 67490,
+        "sizeKb": 65.9
+      },
+      {
+        "width": 1200,
+        "height": 670,
+        "filename": "greenstone_carving_work_1794478051161-1200w.webp",
+        "url": "/src/assets/images/greenstone_carving_work_1794478051161-1200w.webp",
+        "sizeBytes": 119720,
+        "sizeKb": 116.9
+      }
+    ]
+  },
+  "hero_pounamu_river_1794468029445.jpg": {
+    "originalFilename": "hero_pounamu_river_1794468029445.jpg",
+    "originalPath": "/src/assets/images/hero_pounamu_river_1794468029445.jpg",
+    "originalWidth": 1376,
+    "originalHeight": 768,
+    "aspectRatio": 1.7917,
+    "originalSizeBytes": 303910,
+    "webpFilename": "hero_pounamu_river_1794468029445.webp",
+    "webpUrl": "/src/assets/images/hero_pounamu_river_1794468029445.webp",
+    "webpSizeBytes": 279730,
+    "savingsPercent": 8,
+    "variants": [
+      {
+        "width": 480,
+        "height": 268,
+        "filename": "hero_pounamu_river_1794468029445-480w.webp",
+        "url": "/src/assets/images/hero_pounamu_river_1794468029445-480w.webp",
+        "sizeBytes": 46170,
+        "sizeKb": 45.1
+      },
+      {
+        "width": 800,
+        "height": 447,
+        "filename": "hero_pounamu_river_1794468029445-800w.webp",
+        "url": "/src/assets/images/hero_pounamu_river_1794468029445-800w.webp",
+        "sizeBytes": 113826,
+        "sizeKb": 111.2
+      },
+      {
+        "width": 1200,
+        "height": 670,
+        "filename": "hero_pounamu_river_1794468029445-1200w.webp",
+        "url": "/src/assets/images/hero_pounamu_river_1794468029445-1200w.webp",
+        "sizeBytes": 220910,
+        "sizeKb": 215.7
+      }
+    ]
+  },
+  "jesse_carving_hero_1794557997280.jpg": {
+    "originalFilename": "jesse_carving_hero_1794557997280.jpg",
+    "originalPath": "/src/assets/images/jesse_carving_hero_1794557997280.jpg",
+    "originalWidth": 1376,
+    "originalHeight": 768,
+    "aspectRatio": 1.7917,
+    "originalSizeBytes": 157462,
+    "webpFilename": "jesse_carving_hero_1794557997280.webp",
+    "webpUrl": "/src/assets/images/jesse_carving_hero_1794557997280.webp",
+    "webpSizeBytes": 105174,
+    "savingsPercent": 33.2,
+    "variants": [
+      {
+        "width": 480,
+        "height": 268,
+        "filename": "jesse_carving_hero_1794557997280-480w.webp",
+        "url": "/src/assets/images/jesse_carving_hero_1794557997280-480w.webp",
+        "sizeBytes": 23052,
+        "sizeKb": 22.5
+      },
+      {
+        "width": 800,
+        "height": 447,
+        "filename": "jesse_carving_hero_1794557997280-800w.webp",
+        "url": "/src/assets/images/jesse_carving_hero_1794557997280-800w.webp",
+        "sizeBytes": 47018,
+        "sizeKb": 45.9
+      },
+      {
+        "width": 1200,
+        "height": 670,
+        "filename": "jesse_carving_hero_1794557997280-1200w.webp",
+        "url": "/src/assets/images/jesse_carving_hero_1794557997280-1200w.webp",
+        "sizeBytes": 83404,
+        "sizeKb": 81.4
+      }
+    ]
+  },
+  "jesse_mizzi_carver_1794468030594.jpg": {
+    "originalFilename": "jesse_mizzi_carver_1794468030594.jpg",
+    "originalPath": "/src/assets/images/jesse_mizzi_carver_1794468030594.jpg",
+    "originalWidth": 960,
+    "originalHeight": 717,
+    "aspectRatio": 1.3389,
+    "originalSizeBytes": 139134,
+    "webpFilename": "jesse_mizzi_carver_1794468030594.webp",
+    "webpUrl": "/src/assets/images/jesse_mizzi_carver_1794468030594.webp",
+    "webpSizeBytes": 104768,
+    "savingsPercent": 24.7,
+    "variants": [
+      {
+        "width": 480,
+        "height": 359,
+        "filename": "jesse_mizzi_carver_1794468030594-480w.webp",
+        "url": "/src/assets/images/jesse_mizzi_carver_1794468030594-480w.webp",
+        "sizeBytes": 39238,
+        "sizeKb": 38.3
+      },
+      {
+        "width": 800,
+        "height": 598,
+        "filename": "jesse_mizzi_carver_1794468030594-800w.webp",
+        "url": "/src/assets/images/jesse_mizzi_carver_1794468030594-800w.webp",
+        "sizeBytes": 80672,
+        "sizeKb": 78.8
+      }
+    ]
+  },
+  "jesse_mizzi_napier_1794478698674.jpg": {
+    "originalFilename": "jesse_mizzi_napier_1794478698674.jpg",
+    "originalPath": "/src/assets/images/jesse_mizzi_napier_1794478698674.jpg",
+    "originalWidth": 960,
+    "originalHeight": 717,
+    "aspectRatio": 1.3389,
+    "originalSizeBytes": 119443,
+    "webpFilename": "jesse_mizzi_napier_1794478698674.webp",
+    "webpUrl": "/src/assets/images/jesse_mizzi_napier_1794478698674.webp",
+    "webpSizeBytes": 81868,
+    "savingsPercent": 31.5,
+    "variants": [
+      {
+        "width": 480,
+        "height": 359,
+        "filename": "jesse_mizzi_napier_1794478698674-480w.webp",
+        "url": "/src/assets/images/jesse_mizzi_napier_1794478698674-480w.webp",
+        "sizeBytes": 32126,
+        "sizeKb": 31.4
+      },
+      {
+        "width": 800,
+        "height": 598,
+        "filename": "jesse_mizzi_napier_1794478698674-800w.webp",
+        "url": "/src/assets/images/jesse_mizzi_napier_1794478698674-800w.webp",
+        "sizeBytes": 63066,
+        "sizeKb": 61.6
+      }
+    ]
+  },
+  "jesse_studio_portrait_1794557999104.jpg": {
+    "originalFilename": "jesse_studio_portrait_1794557999104.jpg",
+    "originalPath": "/src/assets/images/jesse_studio_portrait_1794557999104.jpg",
+    "originalWidth": 960,
+    "originalHeight": 717,
+    "aspectRatio": 1.3389,
+    "originalSizeBytes": 116886,
+    "webpFilename": "jesse_studio_portrait_1794557999104.webp",
+    "webpUrl": "/src/assets/images/jesse_studio_portrait_1794557999104.webp",
+    "webpSizeBytes": 78172,
+    "savingsPercent": 33.1,
+    "variants": [
+      {
+        "width": 480,
+        "height": 359,
+        "filename": "jesse_studio_portrait_1794557999104-480w.webp",
+        "url": "/src/assets/images/jesse_studio_portrait_1794557999104-480w.webp",
+        "sizeBytes": 30674,
+        "sizeKb": 30
+      },
+      {
+        "width": 800,
+        "height": 598,
+        "filename": "jesse_studio_portrait_1794557999104-800w.webp",
+        "url": "/src/assets/images/jesse_studio_portrait_1794557999104-800w.webp",
+        "sizeBytes": 60708,
+        "sizeKb": 59.3
+      }
+    ]
+  },
+  "modern_hero_pounamu_1794472502033.jpg": {
+    "originalFilename": "modern_hero_pounamu_1794472502033.jpg",
+    "originalPath": "/src/assets/images/modern_hero_pounamu_1794472502033.jpg",
+    "originalWidth": 1376,
+    "originalHeight": 768,
+    "aspectRatio": 1.7917,
+    "originalSizeBytes": 70274,
+    "webpFilename": "modern_hero_pounamu_1794472502033.webp",
+    "webpUrl": "/src/assets/images/modern_hero_pounamu_1794472502033.webp",
+    "webpSizeBytes": 31336,
+    "savingsPercent": 55.4,
+    "variants": [
+      {
+        "width": 480,
+        "height": 268,
+        "filename": "modern_hero_pounamu_1794472502033-480w.webp",
+        "url": "/src/assets/images/modern_hero_pounamu_1794472502033-480w.webp",
+        "sizeBytes": 5872,
+        "sizeKb": 5.7
+      },
+      {
+        "width": 800,
+        "height": 447,
+        "filename": "modern_hero_pounamu_1794472502033-800w.webp",
+        "url": "/src/assets/images/modern_hero_pounamu_1794472502033-800w.webp",
+        "sizeBytes": 13044,
+        "sizeKb": 12.7
+      },
+      {
+        "width": 1200,
+        "height": 670,
+        "filename": "modern_hero_pounamu_1794472502033-1200w.webp",
+        "url": "/src/assets/images/modern_hero_pounamu_1794472502033-1200w.webp",
+        "sizeBytes": 23964,
+        "sizeKb": 23.4
+      }
+    ]
+  },
+  "product_koru_pounamu_1794468031802.jpg": {
+    "originalFilename": "product_koru_pounamu_1794468031802.jpg",
+    "originalPath": "/src/assets/images/product_koru_pounamu_1794468031802.jpg",
+    "originalWidth": 960,
+    "originalHeight": 717,
+    "aspectRatio": 1.3389,
+    "originalSizeBytes": 108912,
+    "webpFilename": "product_koru_pounamu_1794468031802.webp",
+    "webpUrl": "/src/assets/images/product_koru_pounamu_1794468031802.webp",
+    "webpSizeBytes": 76468,
+    "savingsPercent": 29.8,
+    "variants": [
+      {
+        "width": 480,
+        "height": 359,
+        "filename": "product_koru_pounamu_1794468031802-480w.webp",
+        "url": "/src/assets/images/product_koru_pounamu_1794468031802-480w.webp",
+        "sizeBytes": 29806,
+        "sizeKb": 29.1
+      },
+      {
+        "width": 800,
+        "height": 598,
+        "filename": "product_koru_pounamu_1794468031802-800w.webp",
+        "url": "/src/assets/images/product_koru_pounamu_1794468031802-800w.webp",
+        "sizeBytes": 59406,
+        "sizeKb": 58
+      }
+    ]
+  },
+  "product_toki_pounamu_1794468031889.jpg": {
+    "originalFilename": "product_toki_pounamu_1794468031889.jpg",
+    "originalPath": "/src/assets/images/product_toki_pounamu_1794468031889.jpg",
+    "originalWidth": 960,
+    "originalHeight": 717,
+    "aspectRatio": 1.3389,
+    "originalSizeBytes": 102691,
+    "webpFilename": "product_toki_pounamu_1794468031889.webp",
+    "webpUrl": "/src/assets/images/product_toki_pounamu_1794468031889.webp",
+    "webpSizeBytes": 71204,
+    "savingsPercent": 30.7,
+    "variants": [
+      {
+        "width": 480,
+        "height": 359,
+        "filename": "product_toki_pounamu_1794468031889-480w.webp",
+        "url": "/src/assets/images/product_toki_pounamu_1794468031889-480w.webp",
+        "sizeBytes": 27448,
+        "sizeKb": 26.8
+      },
+      {
+        "width": 800,
+        "height": 598,
+        "filename": "product_toki_pounamu_1794468031889-800w.webp",
+        "url": "/src/assets/images/product_toki_pounamu_1794468031889-800w.webp",
+        "sizeBytes": 55506,
+        "sizeKb": 54.2
+      }
+    ]
+  }
+}

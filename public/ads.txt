@@ -1,0 +1,10 @@
+# ads.txt — Authorized Digital Sellers (IAB Tech Lab v1.1 Specification)
+# Site: Taonga by Jesse
+# Status: Currently ad-free (no third-party advertising networks authorized).
+#
+# When enabling programmatic monetization (e.g., Google AdSense) in the future,
+# replace the commented template below with your verified publisher entry:
+# Format: <AD_SYSTEM_DOMAIN>, <PUBLISHER_ID>, <DIRECT|RESELLER>, <CERTIFICATION_AUTHORITY_ID>
+#
+# Example (Google AdSense):
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

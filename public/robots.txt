@@ -1,0 +1,105 @@
+# Taonga by Jesse — Search Engine & AI Agent Crawl Policy
+# Optimized for Storefront, Gallery, Provenance, Custom Commissions, and Carver Story
+
+User-agent: *
+# Core Storefront, Gallery & Provenance Pages
+Allow: /$
+Allow: /?tab=store
+Allow: /?tab=gallery
+Allow: /?tab=provenance
+Allow: /?tab=custom
+Allow: /?tab=story
+Allow: /?tab=policies
+
+# Static Media, Optimized WebP Assets & Public Machine-Readable Feeds
+Allow: /assets/
+Allow: /src/assets/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /api/agent/
+Allow: /api/openapi.json
+
+# Exclude Admin, Auth, Cart/Checkout Actions & Private API Routes
+Disallow: /api/admin/
+Disallow: /api/auth/
+Disallow: /api/orders/
+Disallow: /api/checkout/
+Disallow: /api/payments/
+Disallow: /api/stripe/
+Disallow: /api/paypal/
+Disallow: /api/webhooks/
+Disallow: /api/custom-requests/
+Disallow: /?tab=dashboard
+Disallow: /?tab=cart
+Disallow: /?add=
+Disallow: /?items=
+Disallow: /*checkout=1
+Disallow: /*cart=1
+
+# Explicit AI Search & Shopping Agent Access
+User-agent: OAI-SearchBot
+Allow: /$
+Allow: /?tab=store
+Allow: /?tab=gallery
+Allow: /?tab=provenance
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /api/agent/
+Allow: /api/openapi.json
+Disallow: /api/admin/
+Disallow: /?tab=dashboard
+
+User-agent: ChatGPT-User
+Allow: /$
+Allow: /?tab=store
+Allow: /?tab=gallery
+Allow: /?tab=provenance
+Allow: /llms.txt
+Allow: /api/agent/
+Disallow: /api/admin/
+Disallow: /?tab=dashboard
+
+User-agent: GPTBot
+Allow: /$
+Allow: /?tab=store
+Allow: /?tab=gallery
+Allow: /?tab=provenance
+Disallow: /api/admin/
+Disallow: /?tab=dashboard
+
+User-agent: PerplexityBot
+Allow: /$
+Allow: /?tab=store
+Allow: /?tab=gallery
+Allow: /?tab=provenance
+Disallow: /api/admin/
+Disallow: /?tab=dashboard
+
+User-agent: ClaudeBot
+Allow: /$
+Allow: /?tab=store
+Allow: /?tab=gallery
+Allow: /?tab=provenance
+Disallow: /api/admin/
+Disallow: /?tab=dashboard
+
+User-agent: Claude-User
+Allow: /$
+Allow: /?tab=store
+Allow: /?tab=gallery
+Allow: /?tab=provenance
+Disallow: /api/admin/
+Disallow: /?tab=dashboard
+
+User-agent: Google-Extended
+Allow: /$
+Allow: /?tab=store
+Allow: /?tab=gallery
+Allow: /?tab=provenance
+Disallow: /api/admin/
+Disallow: /?tab=dashboard
+
+# XML Sitemap & Agent Discovery
+Sitemap: https://pounamuatelier.co.nz/sitemap.xml
+# AI Agent Store Guide: /llms.txt
+# OpenAPI Schema: /api/openapi.json

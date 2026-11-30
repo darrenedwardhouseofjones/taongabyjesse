@@ -5,6 +5,7 @@ import { defineConfig, type UserConfig } from 'vite';
 
 export default defineConfig((): UserConfig => {
   return {
+    publicDir: 'public',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

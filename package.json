@@ -8,7 +8,10 @@
   },
   "scripts": {
     "dev": "tsx server.ts",
+    "prebuild": "tsx src/utils/imageOptimizer.ts",
     "build": "tsx scripts/generate-sitemap.ts && vite build",
+    "images": "tsx src/utils/imageOptimizer.ts",
+    "images:optimize": "tsx src/utils/imageOptimizer.ts",
     "sitemap": "tsx scripts/generate-sitemap.ts",
     "sitemap:watch": "tsx scripts/generate-sitemap.ts --interval=15",
     "start": "node server.ts",
@@ -26,6 +29,7 @@
     "@types/d3": "^7.4.3",
     "@types/nodemailer": "^8.0.2",
     "@types/qrcode": "^1.5.6",
+    "@types/sharp": "^0.31.1",
     "@vitejs/plugin-react": "^6.1.1",
     "better-sqlite3": "^13.1.1",
     "d3": "^7.9.2",
@@ -38,6 +42,7 @@
     "qrcode": "^1.5.4",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
+    "sharp": "^0.35.6",
     "stripe": "^23.1.0",
     "vite": "8.3.8",
     "zod": "^4.6.7"
